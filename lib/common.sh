@@ -211,3 +211,32 @@ same_time(){
 
 # in_cidr12 <ip> <first-octet> -> succeeds if ip is inside <first-octet>.96.0.0/12
 in_cidr12(){ local a b c d; IFS=. read -r a b c d <<< "$1"; [ "$a" = "$2" ] && [ -n "$b" ] && [ "$b" -ge 96 ] && [ "$b" -le 111 ]; }
+
+# ensure_etcd_tools -> etcdctl + etcdutl on the host; copied out of the etcd image if they are not installed
+ensure_etcd_tools(){
+  local b src
+  for b in etcdctl etcdutl; do
+    command -v $b >/dev/null 2>&1 && continue
+    src=$(find /run/containerd /var/lib/containerd -type f -name $b 2>/dev/null | head -1)
+    [ -n "$src" ] && install -m 0755 "$src" /usr/local/bin/$b
+  done
+  command -v etcdctl >/dev/null 2>&1 && command -v etcdutl >/dev/null 2>&1
+}
+
+# restart_control_plane -> recreate the apiserver / controller-manager / scheduler containers (needed after etcd
+# was switched to other data: their caches still hold the old revisions) and wait for the API server
+restart_control_plane(){
+  local i ids
+  ids=$(crictl ps -q --name 'kube-(apiserver|controller-manager|scheduler)' 2>/dev/null)
+  [ -n "$ids" ] && crictl rm -f $ids >/dev/null 2>&1
+  systemctl restart kubelet >/dev/null 2>&1
+  for i in $(seq 1 80); do kubectl get --raw=/readyz >/dev/null 2>&1 && return 0; sleep 3; done
+  return 1
+}
+
+# extra_manifests -> WARN if /etc/kubernetes/manifests holds anything but the four control plane files
+extra_manifests(){
+  ls /etc/kubernetes/manifests/ | grep -vE '^(etcd|kube-apiserver|kube-controller-manager|kube-scheduler)\.yaml$' | grep -q . \
+    && warn "extra files in /etc/kubernetes/manifests: $(ls /etc/kubernetes/manifests | tr '\n' ' ')"
+  return 0
+}

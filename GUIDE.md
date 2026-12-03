@@ -1,6 +1,6 @@
 # CKA Killercoda 랩 – 가이드
 
-Killercoda CKA 플레이그라운드용 연습 랩 54개와 시간 제한 모의고사 3회분입니다. **풀이 보기**를 누르면 풀이가 열립니다.
+Killercoda CKA 플레이그라운드용 연습 랩 59개와 시간 제한 모의고사 3회분입니다. **풀이 보기**를 누르면 풀이가 열립니다.
 
 ## 1. 준비
 
@@ -23,7 +23,7 @@ chmod +x lab.sh mock.sh lib/*.sh Question-*/*.sh Question-*/*.bash Mock-Exam-*/*
 **연습 랩**
 
 ```bash
-./lab.sh list            # 랩 54개 전체
+./lab.sh list            # 랩 59개 전체
 ./lab.sh 5               # 랩 5 셋업(또는 초기화) 후 문제 출력
 ./lab.sh 5 validate      # 답 채점
 ./lab.sh 5 solution      # 풀이 보기
@@ -3380,6 +3380,224 @@ kubectl -n exercise-54 rollout status deployment wordpress
 kubectl -n exercise-54 get pods -o wide                              # node01에서 3/3 Running
 # 참고: Pod 의 실효 요청량은 max(init 컨테이너 중 최댓값, 일반 컨테이너 합)이라 둘을 같게 두면 Pod 요청량도 그 값이다.
 #       스케줄링은 실제 사용량이 아니라 requests 합계 기준이다 (kubectl top 은 실제 사용량).
+```
+
+</details>
+
+### 랩 55 – etcd 백업과 복원  (클러스터 아키텍처 | 어려움 | 20분)
+
+```bash
+./lab.sh 55
+```
+
+```text
+(현재 커리큘럼에는 없지만 오래 단골이던 유형)
+
+etcd는 controlplane에서 static Pod로 실행됩니다 (엔드포인트 https://127.0.0.1:2379, 인증서는
+/etc/kubernetes/pki/etcd). exercise-55 네임스페이스에 ConfigMap before-backup이 있습니다.
+
+1. etcd 스냅샷을 /opt/etcd-backup.db에 저장하세요
+2. 백업한 뒤에 exercise-55 네임스페이스에 ConfigMap after-backup을 만드세요
+   (복원으로 되돌려야 할 "원치 않는 변경"입니다)
+3. 스냅샷을 새 데이터 디렉터리 /var/lib/etcd-restore에 복원하고, etcd static Pod가 그 디렉터리를
+   쓰도록 하세요
+4. 클러스터가 다시 정상인지 확인하세요: 두 노드 모두 Ready, ConfigMap before-backup은 그대로 있고,
+   ConfigMap after-backup은 없어야 합니다
+
+controlplane에 etcdctl과 etcdutl이 설치돼 있습니다.
+/etc/kubernetes/manifests 안에 백업 사본을 두지 마세요. kubelet은 그 안의 모든 파일을 실행합니다.
+```
+
+```bash
+./lab.sh 55 validate
+```
+
+<details>
+<summary><b>풀이 보기</b></summary>
+
+```bash
+# 1. 스냅샷 (플래그 값은 /etc/kubernetes/manifests/etcd.yaml 에 있는 것)
+grep -E 'listen-client-urls|trusted-ca-file|cert-file|key-file|data-dir' /etc/kubernetes/manifests/etcd.yaml
+etcdctl --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key \
+  snapshot save /opt/etcd-backup.db
+etcdutl snapshot status /opt/etcd-backup.db -w table
+
+# 2. 원치 않는 변경
+kubectl -n exercise-55 create configmap after-backup --from-literal=state=unwanted
+
+# 3. 새 디렉터리에 복원한 뒤 etcd static Pod(etcd-data 볼륨의 hostPath)가 그곳을 보게 한다
+etcdutl snapshot restore /opt/etcd-backup.db --data-dir /var/lib/etcd-restore
+sed -i 's#path: /var/lib/etcd$#path: /var/lib/etcd-restore#' /etc/kubernetes/manifests/etcd.yaml
+grep -n 'path: /var/lib/etcd' /etc/kubernetes/manifests/etcd.yaml
+until crictl ps --name etcd --state running -q | grep -q .; do sleep 3; done      # kubelet이 새 etcd 컨테이너를 띄운다
+# 다른 컨트롤 플레인 구성 요소는 예전 데이터를 캐시하고 있으므로 다시 만든다
+crictl rm -f $(crictl ps -q --name 'kube-(apiserver|controller-manager|scheduler)')
+systemctl restart kubelet
+until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 3; done
+
+# 4. 확인
+kubectl get nodes
+kubectl -n exercise-55 get configmap                       # before-backup은 있고 after-backup은 없음
+# 참고: 예전 etcd(3.5 이하)는 "etcdctl snapshot restore"로 복원했다. 이 하위 명령은 없어졌으므로 etcdutl을 쓴다.
+# 참고: 예전 자료는 명령 앞에 ETCDCTL_API=3 을 붙인다. 오래전부터 기본값이라 필요 없다.
+# 참고: 바뀌는 것은 hostPath뿐이다. 컨테이너 안의 --data-dir=/var/lib/etcd 는 그대로 둔다.
+```
+
+</details>
+
+### 랩 56 – PersistentVolumeClaim 확장  (스토리지 | 보통 | 10분)
+
+```bash
+./lab.sh 56
+```
+
+```text
+exercise-56 네임스페이스에 Pod app이 실행 중이고, 이 Pod는 PersistentVolumeClaim data-pvc
+(StorageClass manual-expand, 현재 요청 용량 50Mi)를 씁니다.
+
+1. data-pvc가 스토리지 150Mi를 요청하도록 바꾸세요
+2. PVC, PV, Pod를 삭제하거나 다시 만들지 마세요. Pod는 계속 실행 중이어야 하고 PVC는
+   Bound 상태를 유지해야 합니다
+
+처음에는 API 서버가 변경을 거부합니다. 이유를 찾아 그것도 고치세요.
+```
+
+```bash
+./lab.sh 56 validate
+```
+
+<details>
+<summary><b>풀이 보기</b></summary>
+
+```bash
+kubectl -n exercise-56 get pvc data-pvc                    # Bound, StorageClass manual-expand
+kubectl -n exercise-56 patch pvc data-pvc -p '{"spec":{"resources":{"requests":{"storage":"150Mi"}}}}'
+#   ... Forbidden: only dynamically provisioned pvc can be resized and the storageclass that provisions the pvc must support resize
+kubectl get storageclass manual-expand                     # ALLOWVOLUMEEXPANSION false
+kubectl patch storageclass manual-expand -p '{"allowVolumeExpansion":true}'
+kubectl -n exercise-56 patch pvc data-pvc -p '{"spec":{"resources":{"requests":{"storage":"150Mi"}}}}'
+kubectl -n exercise-56 get pvc data-pvc -o jsonpath='{.spec.resources.requests.storage} {.status.phase}{"\n"}'
+kubectl -n exercise-56 get pod app                         # 여전히 Running
+# 참고: allowVolumeExpansion은 StorageClass에서 나중에 바꿀 수 있는 몇 안 되는 필드다.
+# 참고: PVC는 늘릴 수만 있다. 줄이는 변경은 거부된다.
+```
+
+</details>
+
+### 랩 57 – 시작되지 않는 롤아웃  (트러블슈팅 | 쉬움 | 5분)
+
+```bash
+./lab.sh 57
+```
+
+```text
+팀에서 exercise-57 네임스페이스의 Deployment stream 이미지를 nginx:1.27로 바꿨는데, Pod는 여전히
+예전 이미지로 실행 중입니다 (kubectl get deployment에 UP-TO-DATE 0으로 나옴).
+
+1. 새 버전이 롤아웃되지 않는 이유를 찾으세요
+2. Deployment를 삭제하거나 다시 만들지 말고 고치세요
+3. 레플리카 3개 모두 nginx:1.27로 실행되고 Ready여야 합니다
+```
+
+```bash
+./lab.sh 57 validate
+```
+
+<details>
+<summary><b>풀이 보기</b></summary>
+
+```bash
+kubectl -n exercise-57 get deployment stream               # UP-TO-DATE 0
+kubectl -n exercise-57 describe deployment stream | grep -iE 'paused|Progressing'
+#   Progressing   Unknown   DeploymentPaused
+kubectl -n exercise-57 get deployment stream -o jsonpath='{.spec.paused}{"\n"}'     # true
+kubectl -n exercise-57 rollout resume deployment stream
+kubectl -n exercise-57 rollout status deployment stream
+kubectl -n exercise-57 get pods -o custom-columns=NAME:.metadata.name,IMAGE:.spec.containers[0].image
+# 참고: Deployment가 paused인 동안에는 Pod 템플릿을 바꿔도 저장만 되고 새 ReplicaSet이 만들어지지 않는다.
+#       kubectl rollout pause / resume 은 여러 변경을 모아서 한 번에 롤아웃할 때 쓴다.
+```
+
+</details>
+
+### 랩 58 – Pod가 생기지 않는 Deployment  (트러블슈팅 | 보통 | 10분)
+
+```bash
+./lab.sh 58
+```
+
+```text
+exercise-58 네임스페이스의 Deployment video-app은 레플리카 2개를 원하지만 Pod가 하나도 만들어지지
+않습니다 (kubectl get deployment에 READY 0/2로 나오고 Pending Pod조차 없음).
+
+1. 어떤 컨트롤 플레인 구성 요소가 원인인지, 왜 동작하지 않는지 찾으세요
+2. video-app의 Pod 2개가 만들어지고 둘 다 Ready가 되도록 고치세요
+
+/etc/kubernetes/manifests 안에 백업 사본을 두지 마세요. kubelet은 그 안의 모든 파일을 실행합니다.
+```
+
+```bash
+./lab.sh 58 validate
+```
+
+<details>
+<summary><b>풀이 보기</b></summary>
+
+```bash
+kubectl -n exercise-58 get deployment,replicaset,pod       # ReplicaSet도 Pod도 없음 -> Deployment를 처리하는 주체가 없다
+kubectl get pods -n kube-system                            # kube-controller-manager가 Running이 아님
+kubectl -n kube-system describe pod -l component=kube-controller-manager | tail -8
+#   ... exec: "kube-controller-manger": executable file not found in $PATH
+crictl ps -a --name kube-controller-manager                # 실행 중인 컨테이너 없음
+journalctl -u kubelet --no-pager | grep -i controller-manager | tail -3
+grep -n 'kube-controller-man' /etc/kubernetes/manifests/kube-controller-manager.yaml
+sed -i 's/- kube-controller-manger$/- kube-controller-manager/' /etc/kubernetes/manifests/kube-controller-manager.yaml
+sleep 30; crictl ps --name kube-controller-manager         # Running
+kubectl -n exercise-58 rollout status deployment video-app
+kubectl -n exercise-58 get pods
+# 참고: scheduler가 죽으면 Pod는 생기지만 Pending에 머문다. controller-manager가 죽으면 ReplicaSet·Pod가 아예 생기지 않는다.
+```
+
+</details>
+
+### 랩 59 – kubectl 출력: sort-by, custom-columns, jsonpath  (클러스터 아키텍처 | 쉬움 | 10분)
+
+```bash
+./lab.sh 59
+```
+
+```text
+exercise-59 네임스페이스에 Pod web-a, web-b, db와 Service redis-svc가 있습니다.
+답은 각각 kubectl 명령 하나가 들어 있는 bash 스크립트로 쓰세요. alias가 아니라 kubectl이라는
+전체 명령 이름을 쓰세요.
+
+1. /root/lab59/pods-by-age.sh  모든 네임스페이스의 Pod를 생성 시간순(오래된 것부터)으로 나열
+2. /root/lab59/pod-ips.sh      exercise-59 네임스페이스의 Pod를 헤더가 NAME과 IP인 두 열로만 나열
+   (Pod 이름과 Pod IP)
+3. /root/lab59/target-port.sh  jsonpath를 써서 Service redis-svc의 targetPort만 출력
+4. /root/lab59/label.sh        jsonpath를 써서 Pod web-a의 tier 레이블 값만 출력
+```
+
+```bash
+./lab.sh 59 validate
+```
+
+<details>
+<summary><b>풀이 보기</b></summary>
+
+```bash
+mkdir -p /root/lab59
+echo 'kubectl get pods -A --sort-by=.metadata.creationTimestamp' > /root/lab59/pods-by-age.sh
+echo 'kubectl get pods -n exercise-59 -o custom-columns=NAME:.metadata.name,IP:.status.podIP' > /root/lab59/pod-ips.sh
+echo "kubectl get service redis-svc -n exercise-59 -o jsonpath='{.spec.ports[0].targetPort}'" > /root/lab59/target-port.sh
+echo "kubectl get pod web-a -n exercise-59 -o jsonpath='{.metadata.labels.tier}'" > /root/lab59/label.sh
+for f in /root/lab59/*.sh; do echo "== $f"; bash $f; echo; done
+# 참고: 필드 경로는  kubectl get pod web-a -n exercise-59 -o yaml  (또는 -o json)로 찾아서 {.a.b.c} 형태로 쓴다.
+#       목록: {.items[*].metadata.name}   한 줄에 하나씩: {range .items[*]}{.metadata.name}{"\n"}{end}
+#       --sort-by 도 같은 형태의 경로를 받는다:  --sort-by=.status.podIP   --sort-by=.metadata.name
 ```
 
 </details>
