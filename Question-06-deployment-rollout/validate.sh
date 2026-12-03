@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-06; DP="deploy webapp -n $NS"
-banner "Validating Question 06"
+banner "채점: 랩 6"
 check "deployment webapp exists" kubectl get $DP
 eq "replicas 3" "$(jp '{.spec.replicas}' $DP)" 3
 eq "3 replicas ready" "$(jp '{.status.readyReplicas}' $DP)" 3

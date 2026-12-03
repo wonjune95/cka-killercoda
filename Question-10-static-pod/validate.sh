@@ -3,7 +3,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 SP=$(grep staticPodPath /var/lib/kubelet/config.yaml 2>/dev/null | awk '{print $2}'); SP=${SP:-/etc/kubernetes/manifests}
 POD="static-web-$(hostname)"
-banner "Validating Question 10"
+banner "채점: 랩 10"
 F=$(grep -lE "^[[:space:]]*name: static-web[[:space:]]*$" "$SP"/* 2>/dev/null | head -1)
 if [ -n "$F" ]; then
   echo "  (manifest found: $F - checking tasks 1-3)"

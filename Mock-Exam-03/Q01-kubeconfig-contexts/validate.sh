@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 01"
+banner "채점: 모의고사 3회 Q1"
 D=/root/mock3/1
 eq "contexts file lists all contexts" "$(filecontent $D/contexts | sort | tr '\n' ' ')" "cluster-admin cluster-w100 cluster-w200 "
 eq "current-context file" "$(filecontent $D/current-context)" cluster-w200

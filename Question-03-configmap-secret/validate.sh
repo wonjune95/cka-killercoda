@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-03
-banner "Validating Question 03"
+banner "채점: 랩 3"
 eq "ConfigMap APP_MODE=production" "$(jp '{.data.APP_MODE}' cm app-config -n $NS)" production
 eq "ConfigMap LOG_LEVEL=debug" "$(jp '{.data.LOG_LEVEL}' cm app-config -n $NS)" debug
 eq "Secret DB_USER=admin" "$(jp '{.data.DB_USER}' secret db-creds -n $NS | base64 -d 2>/dev/null)" admin

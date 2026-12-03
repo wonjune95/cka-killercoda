@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-53; D="deploy busybox-logger -n $NS"
-banner "Validating Question 53"
+banner "채점: 랩 53"
 # highest user-defined value = every class except system-* and the new high-priority itself
 MAX=$(kubectl get priorityclass -o jsonpath='{range .items[*]}{.metadata.name} {.value}{"\n"}{end}' 2>/dev/null | grep -vE '^(system-|high-priority )' | awk '{print $2}' | sort -n | tail -1)
 V=$(jp '{.value}' priorityclass high-priority)

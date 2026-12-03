@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 14"
+banner "채점: 모의고사 1회 Q14"
 L(){ jp "{.metadata.labels.pod-security\.kubernetes\.io/$1}" ns restricted; }
 eq "enforce=restricted" "$(L enforce)" restricted
 eq "audit=baseline" "$(L audit)" baseline

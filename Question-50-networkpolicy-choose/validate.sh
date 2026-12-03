@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 F=exercise-50-frontend; B=exercise-50-backend
-banner "Validating Question 50"
+banner "채점: 랩 50"
 eq "deny-all unchanged" "$(jp '{.spec}' netpol deny-all -n $B)" "$(cat /root/.cka-lab/q50-denyall 2>/dev/null)"
 P=$(kubectl get netpol -n $B -o jsonpath='{.items[*].metadata.name}' 2>/dev/null | tr ' ' '\n' | grep -v '^deny-all$' | tr '\n' ' ')
 eq "exactly the least-privilege policy is applied" "$P" "netpol-5 "

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 W=$(worker_node); R(){ on_node "$W" "$1" 2>/dev/null; }
-banner "Validating Question 18 (on $W)"
+banner "채점: 랩 18 (on $W)"
 if R "lsmod | grep -qw overlay"; then pass "overlay module loaded"; else fail "overlay module not loaded"; fi
 if R "lsmod | grep -qw br_netfilter"; then pass "br_netfilter module loaded"; else fail "br_netfilter module not loaded"; fi
 eq "net.bridge.bridge-nf-call-iptables = 1" "$(R 'sysctl -n net.bridge.bridge-nf-call-iptables')" 1

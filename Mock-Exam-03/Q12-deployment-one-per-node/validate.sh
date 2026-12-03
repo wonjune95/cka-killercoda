@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 12"
+banner "채점: 모의고사 3회 Q12"
 NS=project-jaguar; DP="deploy deploy-important -n $NS"
 eq "replicas" "$(jp '{.spec.replicas}' $DP)" 3
 eq "Deployment label id" "$(jp '{.metadata.labels.id}' $DP)" very-important

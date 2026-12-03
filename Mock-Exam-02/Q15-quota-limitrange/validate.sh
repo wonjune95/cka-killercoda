@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 15"
+banner "채점: 모의고사 2회 Q15"
 NS=batch-jobs; Q="quota batch-quota -n $NS"; LR="limitrange batch-limits -n $NS"
 oneof "quota CPU" "$(jp '{.spec.hard.requests\.cpu}{.spec.hard.cpu}' $Q)" 10 10000m
 oneof "quota memory" "$(jp '{.spec.hard.requests\.memory}{.spec.hard.memory}' $Q)" 20Gi 20480Mi

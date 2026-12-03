@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 10"
+banner "채점: 모의고사 3회 Q10"
 NS=project-hamster; A="--as system:serviceaccount:$NS:processor"
 check "ServiceAccount processor exists" kubectl get sa processor -n $NS
 check "Role processor exists" kubectl get role processor -n $NS

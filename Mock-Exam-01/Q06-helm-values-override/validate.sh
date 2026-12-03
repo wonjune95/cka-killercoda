@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 06"
+banner "채점: 모의고사 1회 Q6"
 NS=monitoring
 if helm list -n $NS -o json 2>/dev/null | grep -q '"name":"monitoring-stack"'; then pass "release monitoring-stack exists in $NS"; else fail "release monitoring-stack not found in namespace $NS"; fi
 if helm list -n $NS -o json 2>/dev/null | grep -q '"status":"deployed"'; then pass "release status deployed"; else fail "release is not in status deployed"; fi

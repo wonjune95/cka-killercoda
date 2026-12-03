@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 09"
+banner "채점: 모의고사 3회 Q9"
 NS=project-swan
 eq "Pod api-contact image" "$(jp '{.spec.containers[0].image}' pod api-contact -n $NS)" nginx:1-alpine
 eq "Pod api-contact ServiceAccount" "$(jp '{.spec.serviceAccountName}' pod api-contact -n $NS)" secret-reader

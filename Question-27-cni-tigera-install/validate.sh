@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 27"
+banner "채점: 랩 27"
 CIDR=$(kubectl -n kube-system get pod -l component=kube-controller-manager -o jsonpath='{.items[0].spec.containers[0].command}' 2>/dev/null | tr ',' '\n' | grep cluster-cidr | cut -d= -f2 | tr -d '"]')
 eq "tigera-operator deployment available" "$(jp '{.status.conditions[?(@.type=="Available")].status}' deploy tigera-operator -n tigera-operator)" True
 check "Installation 'default' exists" kubectl get installation default

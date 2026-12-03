@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 10"
+banner "채점: 모의고사 2회 Q10"
 OLD=$(date -d "$(cat /root/.cka-lab/mock2-q10-old-enddate 2>/dev/null)" +%s 2>/dev/null || echo 0)
 end(){ date -d "$(openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)" +%s 2>/dev/null || echo 0; }
 if grep -q 'CERTIFICATE' /root/mock2/q10-before.txt 2>/dev/null && grep -q 'apiserver' /root/mock2/q10-before.txt; then pass "q10-before.txt has the kubeadm expiration overview"; else fail "q10-before.txt missing or not 'kubeadm certs check-expiration' output"; fi

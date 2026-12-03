@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 31"
+banner "채점: 랩 31"
 check "namespace argocd exists" kubectl get ns argocd
 check "Application CRD installed" kubectl get crd applications.argoproj.io
 eq "argocd-server available" "$(jp '{.status.conditions[?(@.type=="Available")].status}' deploy argocd-server -n argocd)" True

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 12"
+banner "채점: 모의고사 2회 Q12"
 D="database.example.com prod-db -n crd-demo"
 eq "CRD name in q12-crd.txt" "$(filecontent /root/mock2/q12-crd.txt)" databases.example.com
 check "Database prod-db exists" kubectl get $D

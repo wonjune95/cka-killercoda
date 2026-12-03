@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-02; P="pod logger -n $NS"
-banner "Validating Question 02"
+banner "채점: 랩 2"
 eq "pod logger is Running" "$(jp '{.status.phase}' $P)" Running
 eq "init container log-agent exists" "$(jp '{.spec.initContainers[?(@.name=="log-agent")].name}' $P)" log-agent
 eq "log-agent restartPolicy Always (native sidecar)" "$(jp '{.spec.initContainers[?(@.name=="log-agent")].restartPolicy}' $P)" Always

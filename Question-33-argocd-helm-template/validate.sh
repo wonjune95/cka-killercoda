@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 F=/root/argo-helm.yaml
-banner "Validating Question 33"
+banner "채점: 랩 33"
 U=$(helm repo list 2>/dev/null | awk '$1=="argo"{print $2}'); U=${U%/}
 eq "helm repo argo" "$U" https://argoproj.github.io/argo-helm
 check "$F exists" test -s $F

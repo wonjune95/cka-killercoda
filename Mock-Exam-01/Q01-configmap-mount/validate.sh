@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 01"
+banner "채점: 모의고사 1회 Q1"
 NS=production; WANT="database_host: postgres.production.svc.cluster.local"
 check "ConfigMap app-config exists" kubectl get cm app-config -n $NS
 eq "app-config key config.yaml" "$(jp '{.data.config\.yaml}' cm app-config -n $NS | sed 's/[[:space:]]*$//' | sed '/^$/d')" "$WANT"

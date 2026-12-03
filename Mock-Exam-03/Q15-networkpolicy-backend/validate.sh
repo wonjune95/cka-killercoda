@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 15"
+banner "채점: 모의고사 3회 Q15"
 NS=project-snake; NP="networkpolicy np-backend -n $NS"
 check "NetworkPolicy np-backend exists" kubectl get $NP
 eq "policy selects app=backend" "$(jp '{.spec.podSelector.matchLabels.app}' $NP)" backend

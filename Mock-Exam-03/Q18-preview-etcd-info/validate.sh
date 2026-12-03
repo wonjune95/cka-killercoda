@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 18"
+banner "채점: 모의고사 3회 Q18"
 M=/etc/kubernetes/manifests/etcd.yaml; F=/root/mock3/18/etcd-info.txt
 KEY=$(grep -- '--key-file=' $M | head -1 | sed 's/.*--key-file=//')
 CRT=$(grep -- '--cert-file=' $M | head -1 | sed 's/.*--cert-file=//')

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 03"
+banner "채점: 모의고사 1회 Q3"
 W=$(worker_node); NS=maintenance
 eq "node $W is unschedulable (cordoned)" "$(jp '{.spec.unschedulable}' node $W)" true
 eq "database pod is the original pod (not evicted/recreated)" "$(jp '{.metadata.uid}' pod database -n $NS)" "$(cat /root/.cka-lab/mock1-q03-db-uid 2>/dev/null)"

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 03"
+banner "채점: 모의고사 2회 Q3"
 NS=secrets-demo; D="deploy app-deploy -n $NS"
 d(){ jp "{.data.$1}" secret db-creds -n $NS | base64 -d 2>/dev/null; }
 eq "secret username" "$(d username)" dbuser

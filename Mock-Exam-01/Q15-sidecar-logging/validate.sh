@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 15"
+banner "채점: 모의고사 1회 Q15"
 P="pod app-with-logger -n default"
 eq "pod Running" "$(jp '{.status.phase}' $P)" Running
 eq "nginx image" "$(jp '{.spec.containers[?(@.name=="nginx")].image}' $P)" nginx:1.28

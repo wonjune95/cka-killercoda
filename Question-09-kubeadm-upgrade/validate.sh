@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 T=$(cat /root/upgrade-target.txt 2>/dev/null)
-banner "Validating Question 09 (target ${T:-unknown})"
+banner "채점: 랩 9 (target ${T:-unknown})"
 [ -n "$T" ] || { fail "/root/upgrade-target.txt missing - run the lab setup first"; summary; }
 CP=$(cp_node); W=$(worker_node)
 eq "kubeadm on $CP is $T" "$(kubeadm version -o short 2>/dev/null)" "$T"

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-43; S="svc nginx-resolver-service -n $NS"
-banner "Validating Question 43"
+banner "채점: 랩 43"
 kubectl wait --for=condition=Ready pod/nginx-resolver -n $NS --timeout=60s >/dev/null 2>&1
 eq "pod nginx-resolver Running" "$(jp '{.status.phase}' pod nginx-resolver -n $NS)" Running
 eq "Service type/port" "$(jp '{.spec.type}/{.spec.ports[0].port}' $S)" ClusterIP/80

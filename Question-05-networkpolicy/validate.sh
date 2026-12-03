@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-05
-banner "Validating Question 05"
+banner "채점: 랩 5"
 for p in frontend backend attacker; do
   eq "pod $p Running" "$(jp '{.status.phase}' pod $p -n $NS)" Running
   eq "pod $p label role=$p" "$(jp '{.metadata.labels.role}' pod $p -n $NS)" "$p"

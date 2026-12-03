@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-14; L=/root/kustomize-lab
-banner "Validating Question 14"
+banner "채점: 랩 14"
 for f in base/deployment.yaml base/service.yaml base/kustomization.yaml overlays/staging/kustomization.yaml; do
   check "file $L/$f exists" test -f "$L/$f"
 done

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 20"
+banner "채점: 모의고사 3회 Q20"
 eq "Pod check-ip image" "$(jp '{.spec.containers[0].image}' pod check-ip -n default)" httpd:2-alpine
 check "kube-apiserver uses 11.96.0.0/12" grep -q -- '--service-cluster-ip-range=11.96.0.0/12' /etc/kubernetes/manifests/kube-apiserver.yaml
 check "kube-controller-manager uses 11.96.0.0/12" grep -q -- '--service-cluster-ip-range=11.96.0.0/12' /etc/kubernetes/manifests/kube-controller-manager.yaml

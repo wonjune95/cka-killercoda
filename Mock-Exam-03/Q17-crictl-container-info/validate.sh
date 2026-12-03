@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 17"
+banner "채점: 모의고사 3회 Q17"
 NS=project-puma; P="pod tigers-reunite -n $NS"
 eq "Pod image" "$(jp '{.spec.containers[0].image}' $P)" httpd:2-alpine
 eq "Pod labels" "$(jp '{.metadata.labels.pod} {.metadata.labels.container}' $P)" "container pod"

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 29"
+banner "채점: 랩 29"
 M=/etc/kubernetes/manifests/kube-apiserver.yaml; E=/etc/kubernetes/manifests/etcd.yaml
 CUR=$(grep -- '--etcd-servers=' $M | sed 's/.*--etcd-servers=//' | tr -d ' "')
 URLS=$(grep -E -- '--(listen|advertise)-client-urls=' $E | sed 's/.*=//' | tr ',' '\n' | tr -d ' "')

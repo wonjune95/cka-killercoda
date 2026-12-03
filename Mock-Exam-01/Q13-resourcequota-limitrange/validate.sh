@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 13"
+banner "채점: 모의고사 1회 Q13"
 NS=test
 check "ResourceQuota test-quota exists" kubectl get quota test-quota -n $NS
 oneof "quota CPU requests" "$(jp '{.spec.hard.requests\.cpu}{.spec.hard.cpu}' quota test-quota -n $NS)" 4 4000m

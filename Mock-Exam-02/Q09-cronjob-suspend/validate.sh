@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 09"
+banner "채점: 모의고사 2회 Q9"
 C="cronjob backup-job -n backup"
 check "CronJob backup-job exists" kubectl get $C
 oneof "schedule" "$(jp '{.spec.schedule}' $C)" "0 2 * * *" "00 02 * * *" "0 02 * * *" "00 2 * * *"

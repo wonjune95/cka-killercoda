@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 07"
+banner "채점: 모의고사 2회 Q7"
 eq "critical-workload value" "$(jp '{.value}' pc critical-workload)" 1000
 eq "standard-workload value" "$(jp '{.value}' pc standard-workload)" 100
 for p in critical-workload standard-workload; do

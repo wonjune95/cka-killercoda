@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 05"
+banner "채점: 모의고사 2회 Q5"
 F=/root/mock2
 L=$(grep -c . $F/q05-apiserver.log 2>/dev/null); L=${L:-0}
 if [ "$L" -ge 20 ] && grep -qE '^[IWE][0-9]{4} ' $F/q05-apiserver.log; then pass "q05-apiserver.log has kube-apiserver log lines ($L)"; else fail "q05-apiserver.log missing or not kube-apiserver logs ($L lines)"; fi

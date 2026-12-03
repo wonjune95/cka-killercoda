@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 05"
+banner "채점: 모의고사 3회 Q5"
 B=/root/mock3/5/api-gateway
 for env in staging prod; do
   NS=api-gateway-$env; MAX=4; [ $env = prod ] && MAX=6

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 13"
+banner "채점: 모의고사 3회 Q13"
 NS=project-r500; RT="httproute traffic-director -n $NS"
 check "HTTPRoute traffic-director exists" kubectl get $RT
 eq "HTTPRoute parent is Gateway main" "$(jp '{.spec.parentRefs[0].name}' $RT)" main

@@ -19,10 +19,17 @@ jp(){ local p="$1"; shift; kubectl get "$@" -o jsonpath="$p" 2>/dev/null; }
 
 summary(){
   echo
-  echo "Result: $PASS passed, $FAIL failed, $WARN warnings"
-  if [ "$FAIL" -eq 0 ]; then echo -e "${GREEN}SUCCESS - all checks passed${NC}"; exit 0
-  else echo -e "${RED}NOT YET - fix the failed checks and run validate again${NC}"; exit 1; fi
+  echo "결과: 통과 $PASS, 실패 $FAIL, 경고 $WARN"
+  if [ "$FAIL" -eq 0 ]; then echo -e "${GREEN}성공 - 모든 항목 통과${NC}"; exit 0
+  else echo -e "${RED}아직 - 실패한 항목을 고치고 다시 채점하세요${NC}"; exit 1; fi
 }
+
+# ko_q "<GUIDE.md heading prefix>"  -> Korean title + question text, taken from GUIDE.md
+#   ko_q "랩 5"      ko_q "1회 · Q3"      (prints nothing if GUIDE.md is missing)
+GUIDE_MD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/GUIDE.md"
+ko_q(){ awk -v h="### $1 " 'index($0,h)==1{print substr($0,5); print ""; f=1; next} f&&/^### /{exit} f&&/^```text/{t=1; next} t&&/^```/{exit} t' "$GUIDE_MD" 2>/dev/null; }
+# show_q "<heading prefix>" <Question.bash>  -> Korean question, then the English original
+show_q(){ ko_q "$1"; echo; echo "--- 영어 원문 (실제 시험은 영어로 나옵니다) ---"; cat "$2"; }
 
 # Node helpers (Killercoda CKA playground: controlplane + node01)
 cp_node(){ local n; n=$(kubectl get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].metadata.name}' 2>/dev/null); echo "${n:-controlplane}"; }

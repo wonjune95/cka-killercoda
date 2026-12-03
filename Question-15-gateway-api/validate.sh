@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-15; GW="gateway web-gateway -n $NS"; RT="httproute web-route -n $NS"
-banner "Validating Question 15"
+banner "채점: 랩 15"
 check "namespace $NS exists" kubectl get ns $NS
 eq "deployment web 2 ready replicas" "$(jp '{.status.readyReplicas}' deploy web -n $NS)" 2
 eq "deployment web image nginx:1.28" "$(jp '{.spec.template.spec.containers[0].image}' deploy web -n $NS)" nginx:1.28

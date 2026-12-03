@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-39; W=$(worker_node); P="pod prod-redis -n $NS"
-banner "Validating Question 39 (worker $W)"
+banner "채점: 랩 39 (worker $W)"
 if jp '{range .spec.taints[*]}{.key}={.value}:{.effect}{"\n"}{end}' node $W | grep -qx 'env_type=production:NoSchedule'; then pass "$W has taint env_type=production:NoSchedule"; else fail "$W lacks taint env_type=production:NoSchedule"; fi
 check "pod prod-redis exists" kubectl get $P
 if jp '{.spec.containers[0].image}' $P | grep -qE '(^|/)redis:alpine$'; then pass "image redis:alpine"; else fail "image is '$(jp '{.spec.containers[0].image}' $P)'"; fi

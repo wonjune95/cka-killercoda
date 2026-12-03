@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 W=$(worker_node)
-banner "Validating Question 08 (worker: $W)"
+banner "채점: 랩 8 (worker: $W)"
 eq "worker $W is schedulable (uncordoned)" "$(jp '{.spec.unschedulable}' node $W)" ""
 check "deployment drain-test exists" kubectl get deploy drain-test
 eq "drain-test image nginx:1.27" "$(jp '{.spec.template.spec.containers[0].image}' deploy drain-test)" nginx:1.27

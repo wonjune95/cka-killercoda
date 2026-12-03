@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-13
-banner "Validating Question 13"
+banner "채점: 랩 13"
 if helm repo list 2>/dev/null | grep -q '^bitnami.*charts.bitnami.com/bitnami'; then pass "repo bitnami added"; else fail "helm repo bitnami not added"; fi
 eq "release web is deployed" "$(helm status web -n $NS 2>/dev/null | awk '/^STATUS:/{print $2}')" deployed
 if helm list -n $NS 2>/dev/null | awk '$1=="web"' | grep -q 'nginx-'; then pass "release uses the nginx chart"; else fail "release web does not use the nginx chart"; fi

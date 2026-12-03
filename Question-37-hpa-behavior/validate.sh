@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-37; A="hpa.v2.autoscaling apache-server -n $NS"
-banner "Validating Question 37"
+banner "채점: 랩 37"
 check "HPA apache-server exists" kubectl get $A
 eq "targets Deployment apache-server" "$(jp '{.spec.scaleTargetRef.kind}/{.spec.scaleTargetRef.name}' $A)" Deployment/apache-server
 eq "minReplicas" "$(jp '{.spec.minReplicas}' $A)" 1

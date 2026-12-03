@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-41; S="svc lb-web-svc -n $NS"; W=$(worker_node)
-banner "Validating Question 41"
+banner "채점: 랩 41"
 kubectl rollout status deploy/lb-web -n $NS --timeout=90s >/dev/null 2>&1
 eq "Deployment lb-web 2 ready" "$(jp '{.status.readyReplicas}' deploy lb-web -n $NS)" 2
 eq "Service type" "$(jp '{.spec.type}' $S)" LoadBalancer

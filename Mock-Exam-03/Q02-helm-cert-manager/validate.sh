@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 02"
+banner "채점: 모의고사 3회 Q2"
 check "namespace cert-manager exists" kubectl get ns cert-manager
 if helm status cert-manager -n cert-manager 2>/dev/null | grep -q 'STATUS: deployed'; then pass "Helm release cert-manager deployed in cert-manager"; else fail "no deployed Helm release cert-manager in namespace cert-manager"; fi
 if helm list -n cert-manager -o yaml 2>/dev/null | grep -q 'chart: cert-manager-'; then pass "release uses chart cert-manager"; else fail "release does not use chart cert-manager"; fi

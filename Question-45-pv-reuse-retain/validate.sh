@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-45; C="pvc mariadb -n $NS"; D="deploy mariadb -n $NS"
-banner "Validating Question 45"
+banner "채점: 랩 45"
 eq "PVC mariadb Bound" "$(jp '{.status.phase}' $C)" Bound
 eq "PVC bound to the retained PV" "$(jp '{.spec.volumeName}' $C)" mariadb-pv
 eq "PVC access mode" "$(jp '{.spec.accessModes[*]}' $C)" ReadWriteOnce

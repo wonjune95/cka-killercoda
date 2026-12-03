@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 22"
+banner "채점: 랩 22"
 eq "high-priority value 1000" "$(jp '{.value}' priorityclass high-priority)" 1000
 eq "high-priority preemptionPolicy PreemptLowerPriority" "$(jp '{.preemptionPolicy}' priorityclass high-priority)" PreemptLowerPriority
 eq "low-priority value 10" "$(jp '{.value}' priorityclass low-priority)" 10

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 03"
+banner "채점: 모의고사 3회 Q3"
 check "StatefulSet o3db still exists" kubectl get sts o3db -n project-h800
 eq "StatefulSet o3db replicas" "$(jp '{.spec.replicas}' sts o3db -n project-h800)" 1
 kubectl -n project-h800 wait --for=delete pod/o3db-1 --timeout=60s >/dev/null 2>&1

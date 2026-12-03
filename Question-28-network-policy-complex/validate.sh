@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 28"
+banner "채점: 랩 28"
 for ns in frontend backend database; do
   C=$(kubectl get netpol -n $ns --no-headers 2>/dev/null | wc -l)
   if [ "$C" -ge 1 ]; then pass "$ns has $C NetworkPolic(y/ies)"; else fail "$ns has no NetworkPolicy"; fi

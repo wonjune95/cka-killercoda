@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 11"
+banner "채점: 모의고사 2회 Q11"
 P="pdb app-pdb -n pdb-demo"
 check "PDB app-pdb exists" kubectl get $P
 eq "PDB selects app=my-app" "$(jp '{.spec.selector.matchLabels.app}' $P)" my-app

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-16; DP="deploy load-app -n $NS"
-banner "Validating Question 16"
+banner "채점: 랩 16"
 check "metrics-server works (kubectl top nodes)" kubectl top nodes
 eq "load-app ready" "$(jp '{.status.readyReplicas}' $DP | awk '{print ($1>=1)?"yes":"no"}')" yes
 eq "CPU request 50m" "$(jp '{.spec.template.spec.containers[0].resources.requests.cpu}' $DP)" 50m

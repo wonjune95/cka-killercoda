@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-38; D="deploy probe-web -n $NS"; C='{.spec.template.spec.containers[0]'
-banner "Validating Question 38"
+banner "채점: 랩 38"
 check "Deployment probe-web exists" kubectl get $D
 eq "replicas" "$(jp '{.spec.replicas}' $D)" 2
 if jp "$C.image}" $D | grep -qE '(^|/)nginx(:|$)'; then pass "image nginx"; else fail "image is '$(jp "$C.image}" $D)'"; fi

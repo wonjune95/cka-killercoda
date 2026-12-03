@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-17; P="pod broken-app -n $NS"
-banner "Validating Question 17"
+banner "채점: 랩 17"
 eq "pod broken-app Running" "$(jp '{.status.phase}' $P)" Running
 eq "pod image nginx:1.27" "$(jp '{.spec.containers[0].image}' $P)" nginx:1.27
 nonempty "an ephemeral debug container was attached" "$(jp '{.spec.ephemeralContainers[*].name}' $P)"

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 16"
+banner "채점: 모의고사 3회 Q16"
 B=/root/mock3/16/coredns_backup.yaml
 if grep -q 'kind: ConfigMap' $B 2>/dev/null && grep -q 'name: coredns' $B; then pass "backup is the coredns ConfigMap YAML"; else fail "backup missing or not the coredns ConfigMap"; fi
 if grep -Eq 'kubernetes +cluster.local' $B 2>/dev/null; then pass "backup holds the original Corefile"; else fail "backup does not hold the original Corefile"; fi

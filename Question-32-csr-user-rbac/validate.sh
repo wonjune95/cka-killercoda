@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-32; C="csr john-developer"
-banner "Validating Question 32"
+banner "채점: 랩 32"
 check "CSR john-developer exists" kubectl get $C
 eq "signerName" "$(jp '{.spec.signerName}' $C)" kubernetes.io/kube-apiserver-client
 if jp '{.spec.usages[*]}' $C | grep -qw 'client auth'; then pass "usage client auth"; else fail "usages are '$(jp '{.spec.usages[*]}' $C)'"; fi

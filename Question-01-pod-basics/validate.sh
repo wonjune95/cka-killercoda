@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-01
-banner "Validating Question 01"
+banner "채점: 랩 1"
 check "namespace $NS exists" kubectl get ns $NS
 eq "pod web is Running" "$(jp '{.status.phase}' pod web -n $NS)" Running
 eq "image is nginx:1.27" "$(jp '{.spec.containers[0].image}' pod web -n $NS)" nginx:1.27

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 06"
+banner "채점: 모의고사 3회 Q6"
 NS=project-t230
 eq "PV safari-pv capacity" "$(jp '{.spec.capacity.storage}' pv safari-pv)" 2Gi
 eq "PV safari-pv access modes" "$(jp '{.spec.accessModes[*]}' pv safari-pv)" ReadWriteOnce

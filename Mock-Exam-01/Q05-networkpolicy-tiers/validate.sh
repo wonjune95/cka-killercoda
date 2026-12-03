@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 05"
+banner "채점: 모의고사 1회 Q5"
 NS=shop
 IP(){ jp '{.status.podIP}' pod "$1" -n $NS; }
 code(){ kubectl exec "$1" -n $NS -- curl -s -m3 -o /dev/null -w '%{http_code}' "http://$2" 2>/dev/null; }

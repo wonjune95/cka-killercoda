@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 01"
+banner "채점: 모의고사 2회 Q1"
 eq "FQDN in q01-fqdn.txt" "$(filecontent /root/mock2/q01-fqdn.txt | sed 's/\.$//')" web-ui.frontend.svc.cluster.local
 eq "pod dns-test Running in backend" "$(jp '{.status.phase}' pod dns-test -n backend)" Running
 eq "dns-test image" "$(jp '{.spec.containers[0].image}' pod dns-test -n backend)" busybox:1.37

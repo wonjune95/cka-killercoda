@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-23; DP="deploy web -n $NS"
-banner "Validating Question 23"
+banner "채점: 랩 23"
 eq "replicas still 3" "$(jp '{.spec.replicas}' $DP)" 3
 eq "3 replicas ready" "$(jp '{.status.readyReplicas}' $DP)" 3
 eq "no Pending pods" "$(kubectl get pods -n $NS --field-selector=status.phase=Pending --no-headers 2>/dev/null | wc -l)" 0

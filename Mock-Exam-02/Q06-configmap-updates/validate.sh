@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 06"
+banner "채점: 모의고사 2회 Q6"
 NS=config-demo
 eq "ConfigMap mode=green" "$(jp '{.data.mode}' cm app-config -n $NS)" green
 P=$(kubectl get pod -n $NS -l app=volume-app -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)

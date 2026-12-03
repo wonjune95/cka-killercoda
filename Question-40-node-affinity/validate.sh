@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-40; W=$(worker_node); P="pod affinity-pod -n $NS"
-banner "Validating Question 40 (worker $W)"
+banner "채점: 랩 40 (worker $W)"
 eq "$W label disktype" "$(jp '{.metadata.labels.disktype}' node $W)" ssd
 check "pod affinity-pod exists" kubectl get $P
 R=$(jp '{.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution}' $P | tr -d ' ')

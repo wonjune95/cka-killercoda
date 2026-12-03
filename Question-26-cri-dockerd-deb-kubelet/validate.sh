@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 W=$(worker_node); R(){ on_node "$W" "$1" 2>/dev/null; }
-banner "Validating Question 26 (on $W)"
+banner "채점: 랩 26 (on $W)"
 if R "dpkg -s cri-dockerd" | grep -q 'Status: install ok installed'; then pass "cri-dockerd package installed"; else fail "cri-dockerd package not installed"; fi
 if R "lsmod | grep -qw overlay"; then pass "overlay module loaded"; else fail "overlay module not loaded"; fi
 if R "lsmod | grep -qw br_netfilter"; then pass "br_netfilter module loaded"; else fail "br_netfilter module not loaded"; fi

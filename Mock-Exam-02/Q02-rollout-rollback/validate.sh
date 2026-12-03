@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 02"
+banner "채점: 모의고사 2회 Q2"
 NS=payments; D="deploy payment-service -n $NS"
 eq "broken revision in q02-bad-revision.txt" "$(filecontent /root/mock2/q02-bad-revision.txt)" 4
 eq "image is nginx:1.27" "$(jp '{.spec.template.spec.containers[0].image}' $D)" nginx:1.27

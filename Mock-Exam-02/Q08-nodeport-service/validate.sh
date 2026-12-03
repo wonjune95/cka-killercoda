@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 08"
+banner "채점: 모의고사 2회 Q8"
 S="svc legacy-app -n legacy"
 eq "type NodePort" "$(jp '{.spec.type}' $S)" NodePort
 eq "port 8080 -> 3000, nodePort 30080" "$(jp '{.spec.ports[0].port}->{.spec.ports[0].targetPort}/{.spec.ports[0].nodePort}' $S)" "8080->3000/30080"

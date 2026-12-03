@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
 W=$(worker_node)
-banner "Validating Mock Exam 01 - Question 07 (node $W)"
+banner "채점: 모의고사 1회 Q7 (node $W)"
 if on_node "$W" "cat /var/lib/kubelet/kubeadm-flags.env /var/lib/kubelet/config.yaml /etc/default/kubelet 2>/dev/null" | grep -q 'cri-dockerd.sock'; then pass "kubelet configured with the cri-dockerd socket"; else fail "kubelet on $W is not pointed at cri-dockerd.sock"; fi
 eq "node $W Ready" "$(jp '{.status.conditions[?(@.type=="Ready")].status}' node $W)" True
 RT=$(jp '{.status.nodeInfo.containerRuntimeVersion}' node $W)

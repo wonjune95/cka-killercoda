@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 10"
+banner "채점: 모의고사 1회 Q10"
 I="ingress api-ingress -n default"
 check "Ingress api-ingress exists" kubectl get $I
 eq "api-ingress class" "$(jp '{.spec.ingressClassName}' $I)" nginx

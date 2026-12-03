@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 02 - Question 04"
+banner "채점: 모의고사 2회 Q4"
 DS="ds monitoring-agent -n monitoring"
 T=$(jp '{range .spec.template.spec.tolerations[*]}{.key}|{.operator}|{.effect}{"\n"}{end}' $DS)
 if echo "$T" | grep -qE '^node-role.kubernetes.io/control-plane\|(Exists|Equal|)\|(NoSchedule|)$' || echo "$T" | grep -qE '^\|Exists\|'; then pass "tolerates node-role.kubernetes.io/control-plane:NoSchedule"; else fail "no toleration for node-role.kubernetes.io/control-plane:NoSchedule"; fi

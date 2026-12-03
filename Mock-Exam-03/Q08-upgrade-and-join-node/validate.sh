@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 08"
+banner "채점: 모의고사 3회 Q8"
 CP=$(cp_node); W=$(cat /root/.cka-lab/mock3-q8-node 2>/dev/null); W=${W:-node01}
 CPV=$(jp '{.status.nodeInfo.kubeletVersion}' node "$CP")
 check "node $W is part of the cluster" kubectl get node "$W"

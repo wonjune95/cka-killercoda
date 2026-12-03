@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-54; W=$(worker_node); D="deploy wordpress -n $NS"; T='.spec.template.spec'
-banner "Validating Question 54 (node $W)"
+banner "채점: 랩 54 (node $W)"
 milli(){ case "$1" in "") echo 0;; *m) echo "${1%m}";; *.*) awk "BEGIN{printf \"%d\", $1*1000}";; *) echo $(( $1 * 1000 ));; esac; }
 mebi(){ case "$1" in "") echo 0;; *Ki) echo $(( ${1%Ki} / 1024 ));; *Mi) echo "${1%Mi}";; *Gi) awk "BEGIN{printf \"%d\", ${1%Gi}*1024}";; *M) echo $(( ${1%M} * 1000000 / 1048576 ));; *G) echo $(( ${1%G} * 1000000000 / 1048576 ));; *) echo $(( $1 / 1048576 ));; esac; }
 IC=$(milli "$(jp "{$T.initContainers[0].resources.requests.cpu}" $D)"); IM=$(mebi "$(jp "{$T.initContainers[0].resources.requests.memory}" $D)")

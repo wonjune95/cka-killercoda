@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 W=$(worker_node)
-banner "Validating Question 11"
+banner "채점: 랩 11"
 for n in $(kubectl get nodes -o jsonpath='{.items[*].metadata.name}'); do
   eq "node $n Ready" "$(jp '{.status.conditions[?(@.type=="Ready")].status}' node $n)" True
 done

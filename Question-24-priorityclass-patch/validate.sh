@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-24
-banner "Validating Question 24"
+banner "채점: 랩 24"
 eq "PriorityClass high-priority value 999999" "$(jp '{.value}' priorityclass high-priority)" 999999
 eq "description 'Critical workload'" "$(jp '{.description}' priorityclass high-priority)" "Critical workload"
 eq "critical-app image busybox:1.36" "$(jp '{.spec.template.spec.containers[0].image}' deploy critical-app -n $NS)" busybox:1.36

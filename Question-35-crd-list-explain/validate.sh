@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 R=/root/resources.yaml; S=/root/subject.yaml
-banner "Validating Question 35"
+banner "채점: 랩 35"
 check "$R exists" test -s $R
 EXP=$(kubectl get crd -o name 2>/dev/null | sed 's#.*/##' | grep 'cert-manager.io$')
 N=$(echo "$EXP" | grep -c .); M=0

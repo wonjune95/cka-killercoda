@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-42; GW="gateway web-gateway -n $NS"; RT="httproute web-route -n $NS"; H=gateway.web.k8s.local
-banner "Validating Question 42"
+banner "채점: 랩 42"
 eq "Gateway class" "$(jp '{.spec.gatewayClassName}' $GW)" eg
 L='{.spec.listeners[?(@.protocol=="HTTPS")]'
 eq "HTTPS listener on 443 for $H" "$(jp "$L.port} $L.hostname}" $GW)" "443 $H"

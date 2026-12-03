@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-12; PV="pv my-pv"
-banner "Validating Question 12"
+banner "채점: 랩 12"
 check "namespace $NS exists" kubectl get ns $NS
 eq "PV capacity 1Gi" "$(jp '{.spec.capacity.storage}' $PV)" 1Gi
 eq "PV accessMode ReadWriteOnce" "$(jp '{.spec.accessModes[0]}' $PV)" ReadWriteOnce

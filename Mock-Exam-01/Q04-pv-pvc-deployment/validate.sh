@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 04"
+banner "채점: 모의고사 1회 Q4"
 NS=databases
 eq "StorageClass fast-ssd provisioner" "$(jp '{.provisioner}' sc fast-ssd)" kubernetes.io/no-provisioner
 eq "PV db-pv capacity" "$(jp '{.spec.capacity.storage}' pv db-pv)" 5Gi

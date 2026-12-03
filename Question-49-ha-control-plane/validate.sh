@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 F=/root/exercise-49/ha-commands.sh
-banner "Validating Question 49"
+banner "채점: 랩 49"
 check "$F exists" test -s $F
 # join continued lines (\) so one command is one line
 C=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' $F 2>/dev/null | grep -v '^[[:space:]]*#')

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-34; O=/root/kustomize/overlays/prod
-banner "Validating Question 34"
+banner "채점: 랩 34"
 if (cd /root/kustomize/base 2>/dev/null && md5sum -c --quiet /root/.cka-lab/q34-base.md5 >/dev/null 2>&1); then pass "base unchanged"; else fail "the base was changed"; fi
 check "overlay $O/kustomization.yaml exists" test -f $O/kustomization.yaml
 R=$(kubectl kustomize $O 2>/dev/null)

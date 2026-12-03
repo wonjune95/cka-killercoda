@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 S="sc low-latency"; NS=exercise-44
-banner "Validating Question 44"
+banner "채점: 랩 44"
 eq "provisioner" "$(jp '{.provisioner}' $S)" rancher.io/local-path
 eq "volumeBindingMode" "$(jp '{.volumeBindingMode}' $S)" WaitForFirstConsumer
 eq "low-latency is marked default" "$(jp '{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}' $S)" true

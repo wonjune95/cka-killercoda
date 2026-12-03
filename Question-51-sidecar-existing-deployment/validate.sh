@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-51; D="deploy synergy-deployment -n $NS"; T='.spec.template.spec'
-banner "Validating Question 51"
+banner "채점: 랩 51"
 # the sidecar may be a normal container or a native sidecar (initContainers + restartPolicy: Always)
 SC(){ jp "{$T.containers[?(@.name==\"sidecar\")]$1}{$T.initContainers[?(@.name==\"sidecar\")]$1}" $D; }
 # mounts <container name> -> one "mountPath=volumeName" line per volume mount

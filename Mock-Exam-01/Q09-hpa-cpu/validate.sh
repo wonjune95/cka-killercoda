@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 09"
+banner "채점: 모의고사 1회 Q9"
 H="hpa web-app -n production"
 check "HPA web-app exists" kubectl get $H
 eq "scale target" "$(jp '{.spec.scaleTargetRef.kind}/{.spec.scaleTargetRef.name}' $H)" Deployment/web-app

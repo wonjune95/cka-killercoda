@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 03 - Question 11"
+banner "채점: 모의고사 3회 Q11"
 NS=project-tiger; DS="ds ds-important -n $NS"
 check "DaemonSet ds-important exists" kubectl get $DS
 eq "label id" "$(jp '{.metadata.labels.id}' $DS)" ds-important

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 12"
+banner "채점: 모의고사 1회 Q12"
 S="sts database-cluster -n default"
 eq "Service database-cluster is headless" "$(jp '{.spec.clusterIP}' svc database-cluster -n default)" None
 eq "Service port" "$(jp '{.spec.ports[0].port}' svc database-cluster -n default)" 5432

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 11"
+banner "채점: 모의고사 1회 Q11"
 M=/etc/kubernetes/manifests/kube-scheduler.yaml
 BAD=""; for f in $(grep -o -- '-kubeconfig=[^ "]*' $M | cut -d= -f2); do [ -f "$f" ] || BAD="$BAD $f"; done
 if [ -z "$BAD" ]; then pass "all kubeconfig paths in kube-scheduler.yaml exist"; else fail "missing kubeconfig file(s):$BAD"; fi

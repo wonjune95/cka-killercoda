@@ -3,7 +3,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-04; AS=system:serviceaccount:exercise-04:dev-sa
 can(){ kubectl auth can-i "$@" --as=$AS 2>/dev/null | awk '{print $1}'; }
-banner "Validating Question 04"
+banner "채점: 랩 4"
 check "ServiceAccount dev-sa exists" kubectl get sa dev-sa -n $NS
 check "Role pod-manager exists" kubectl get role pod-manager -n $NS
 eq "RoleBinding dev-pod-access -> Role pod-manager" "$(jp '{.roleRef.kind}/{.roleRef.name}' rolebinding dev-pod-access -n $NS)" Role/pod-manager

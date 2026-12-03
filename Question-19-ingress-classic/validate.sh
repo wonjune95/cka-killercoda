@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-19; I="ingress app-ingress -n $NS"
-banner "Validating Question 19"
+banner "채점: 랩 19"
 for d in web-app api-app; do
   eq "deployment $d 2 ready" "$(jp '{.status.readyReplicas}' deploy $d -n $NS)" 2
   eq "deployment $d image nginx:1.28" "$(jp '{.spec.template.spec.containers[0].image}' deploy $d -n $NS)" nginx:1.28

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-25
-banner "Validating Question 25"
+banner "채점: 랩 25"
 eq "StorageClass provisioner" "$(jp '{.provisioner}' sc local-storage)" kubernetes.io/no-provisioner
 eq "StorageClass volumeBindingMode" "$(jp '{.volumeBindingMode}' sc local-storage)" WaitForFirstConsumer
 eq "PV capacity 1Gi" "$(jp '{.spec.capacity.storage}' pv local-pv-1)" 1Gi

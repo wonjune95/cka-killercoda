@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 08"
+banner "채점: 모의고사 1회 Q8"
 M=/etc/kubernetes/manifests/kube-apiserver.yaml; LOG=/var/log/kubernetes/audit/audit.log
 grep -q -- '--audit-policy-file=/etc/kubernetes/audit/policy.yaml' $M && pass "--audit-policy-file set" || fail "--audit-policy-file=/etc/kubernetes/audit/policy.yaml missing in $M"
 grep -q -- "--audit-log-path=$LOG" $M && pass "--audit-log-path set" || fail "--audit-log-path=$LOG missing"

@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-30
-banner "Validating Question 30"
+banner "채점: 랩 30"
 C=$(jp '{.data.nginx\.conf}' cm tls-config -n $NS | grep ssl_protocols)
 if echo "$C" | grep -q 'TLSv1.2' && echo "$C" | grep -q 'TLSv1.3'; then pass "ConfigMap enables TLSv1.2 and TLSv1.3"; else fail "ConfigMap ssl_protocols is '$C'"; fi
 eq "deployment tls-web ready" "$(jp '{.status.readyReplicas}' deploy tls-web -n $NS)" 1

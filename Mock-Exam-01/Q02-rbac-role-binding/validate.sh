@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../../lib/common.sh"
-banner "Validating Mock Exam 01 - Question 02"
+banner "채점: 모의고사 1회 Q2"
 check "Role staging-reader exists" kubectl get role staging-reader -n staging
 check "RoleBinding staging-reader-dev-user exists" kubectl get rolebinding staging-reader-dev-user -n staging
 eq "RoleBinding refers to Role staging-reader" "$(jp '{.roleRef.kind}/{.roleRef.name}' rolebinding staging-reader-dev-user -n staging)" Role/staging-reader

@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 21"
+banner "채점: 랩 21"
 J="job cleanup-job"
 eq "cleanup-job completions 3" "$(jp '{.spec.completions}' $J)" 3
 eq "cleanup-job parallelism 1" "$(jp '{.spec.parallelism}' $J)" 1

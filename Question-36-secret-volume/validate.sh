@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-36; P="pod secret-1401 -n $NS"
-banner "Validating Question 36"
+banner "채점: 랩 36"
 check "pod secret-1401 exists" kubectl get $P
 eq "container name" "$(jp '{.spec.containers[*].name}' $P)" secret-admin
 if jp '{.spec.containers[0].image}' $P | grep -qE '^(docker.io/(library/)?)?busybox(:|$)'; then pass "image busybox"; else fail "image is '$(jp '{.spec.containers[0].image}' $P)'"; fi

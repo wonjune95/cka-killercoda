@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-48
-banner "Validating Question 48"
+banner "채점: 랩 48"
 eq "Deployment web unchanged" "$(jp '{.spec.template}' deploy web -n $NS)" "$(cat /root/.cka-lab/q48-deploy 2>/dev/null)"
 N=$(jp '{range .items[*].endpoints[*]}{.addresses[0]}{"\n"}{end}' endpointslices -n $NS -l kubernetes.io/service-name=web-svc | grep -c .)
 eq "web-svc has 2 endpoints" "$N" 2

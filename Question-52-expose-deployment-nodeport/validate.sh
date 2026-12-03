@@ -2,7 +2,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 NS=exercise-52; D="deploy front-end -n $NS"; S="svc front-end-svc -n $NS"
-banner "Validating Question 52"
+banner "채점: 랩 52"
 P=$(jp '{range .spec.template.spec.containers[?(@.name=="nginx")]}{range .ports[*]}{.containerPort}/{.protocol}{"\n"}{end}{end}' $D)
 if echo "$P" | grep -qx '80/TCP'; then pass "container nginx declares port 80/TCP"; else fail "container nginx does not declare containerPort 80/TCP (got '$(echo $P)')"; fi
 eq "container image unchanged" "$(jp '{.spec.template.spec.containers[?(@.name=="nginx")].image}' $D)" nginx:1.27

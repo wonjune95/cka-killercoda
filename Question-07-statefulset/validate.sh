@@ -1,7 +1,7 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
-banner "Validating Question 07"
+banner "채점: 랩 7"
 eq "Service mysql is headless (clusterIP None)" "$(jp '{.spec.clusterIP}' svc mysql)" None
 eq "Service selector app=mysql" "$(jp '{.spec.selector.app}' svc mysql)" mysql
 for i in 0 1 2; do
