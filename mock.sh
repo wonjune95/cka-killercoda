@@ -41,7 +41,8 @@ remaining(){
 if [[ "$2" =~ ^[0-9]+$ ]]; then
   D=$(qdir "$2"); [ -d "$D" ] || { echo "모의고사 $EN회에 $2번 문제가 없습니다."; exit 1; }
   case "${3:-setup}" in
-    setup)    echo "==> $(basename "$EX")/$(basename "$D") 셋업 중 ..."
+    setup)    no_kind "$D" && exit 1
+              echo "==> $(basename "$EX")/$(basename "$D") 셋업 중 ..."
               bash "$D/LabSetUp.bash" || { echo "셋업 중 오류가 났습니다 - 위 출력을 확인하세요."; exit 1; }
               echo; question "$D"
               echo; echo "다 풀었으면:  ./mock.sh $EN $((10#$2)) validate" ;;
@@ -59,6 +60,7 @@ case "${2:-}" in
     M=${3:-120}; mkdir -p /root/.cka-lab
     echo "==> 모의고사 $EN회 셋업 중 (몇 분 걸립니다) ..."
     for d in "$EX"/Q*; do
+      no_kind "$d" | sed 's/^/  - /' | grep . && continue
       if [ -f "$d/ONDEMAND" ]; then echo "  - $(basename "$d"): 이 문제를 풀 차례에 셋업: ./mock.sh $EN $((10#$(basename "$d" | cut -c2-3)))"; continue; fi
       echo "  - $(basename "$d")"
       bash "$d/LabSetUp.bash" > "/root/.cka-lab/mock$EN-$(basename "$d").setup.log" 2>&1 \
@@ -74,6 +76,7 @@ case "${2:-}" in
     remaining; echo
     OK=0; N=0
     for d in "$EX"/Q*; do
+      no_kind "$d" | sed 's/^/  /' | grep . && continue
       N=$((N+1)); out=$(bash "$d/validate.sh" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
       res=$(echo "$out" | grep '^결과:' | sed 's/결과: //')
       if echo "$out" | grep -q '^성공 -'; then OK=$((OK+1)); printf "  ${GREEN}[PASS]${NC} %s  (%s)\n" "$(title "$d")" "$res"

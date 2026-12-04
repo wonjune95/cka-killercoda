@@ -24,6 +24,23 @@ chmod +x lab.sh mock.sh lib/*.sh Question-*/*.sh Question-*/LabSetUp.bash Mock-E
 ./mock.sh list
 ```
 
+## Killercoda 없이 내 서버에서 하기 (kind)
+
+docker와 [kind](https://kind.sigs.k8s.io/)가 있는 리눅스 서버라면 Killercoda와 같은 모양의 2노드 클러스터를 직접 띄울 수 있습니다.
+시간 제한이 없고, 클러스터가 망가지면 `down` 뒤 `up`으로 1분 안에 새로 만듭니다.
+
+```bash
+./local.sh up      # 클러스터 생성 (kind 기본 이미지 = kind v0.33 기준 Kubernetes v1.37.0)
+./local.sh sh      # 컨트롤 플레인에 root로 접속. 여기서 ./lab.sh, ./mock.sh 실행
+./local.sh down    # 클러스터 삭제
+```
+
+- 호스트의 `~/.kube/config`는 건드리지 않습니다. kubeconfig는 `.kind/` 아래에만 쓰고, 모든 명령은 노드 컨테이너 안에서 실행합니다.
+- 노드 이름은 `cka-control-plane`, `cka-worker`입니다. 문제의 `node01`은 `cka-worker`이고 `ssh node01`이 됩니다.
+- `k` 별칭, kubectl 자동완성, vim이 들어 있습니다. `./local.sh sh`를 실행할 때마다 호스트의 저장소 내용을 다시 복사합니다.
+- kind에서 못 하는 문제는 셋업이 건너뜁니다: 연습 09, 18, 26, 27과 모의 1회 Q07, 3회 Q08. kind 노드는 호스트 커널을 같이 쓰고(`modprobe`·`sysctl` 금지)
+  패키지로 설치한 kubeadm이 없기 때문입니다. 모의고사 점수는 이 문제를 빼고 계산합니다. 이 문제들은 Killercoda에서 하세요.
+
 ## 사용법
 
 ```bash

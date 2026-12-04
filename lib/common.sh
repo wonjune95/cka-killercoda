@@ -31,6 +31,15 @@ ko_q(){ awk -v h="### $1 " 'index($0,h)==1{print substr($0,5); print ""; f=1; ne
 # show_q "<heading prefix>" <Question.bash>  -> Korean question, then the English original
 show_q(){ ko_q "$1"; echo; echo "--- 영어 원문 (실제 시험은 영어로 나옵니다) ---"; cat "$2"; }
 
+# no_kind <lab dir> -> true (with a note) when this is a kind node (./local.sh) and the lab cannot run there:
+# kind nodes share the host kernel (no modprobe/sysctl) and have no package-installed kubeadm/kubelet
+no_kind(){
+  [ -d /kind ] || return 1
+  case "$1" in *Question-09-*|*Question-18-*|*Question-26-*|*Question-27-*|*Mock-Exam-01/Q07-*|*Mock-Exam-03/Q08-*)
+    echo "건너뜀: $(basename "$1") - kind 클러스터(./local.sh)에서는 못 하는 문제입니다. Killercoda에서 하세요."; return 0 ;; esac
+  return 1
+}
+
 # Node helpers (Killercoda CKA playground: controlplane + node01)
 cp_node(){ local n; n=$(kubectl get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].metadata.name}' 2>/dev/null); echo "${n:-controlplane}"; }
 worker_node(){ local n; n=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null); echo "${n:-node01}"; }

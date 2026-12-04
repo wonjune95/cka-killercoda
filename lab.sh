@@ -26,6 +26,7 @@ ACTION="${2:-setup}"
 
 case "$ACTION" in
   setup)
+    no_kind "$DIR" && exit 1
     echo "==> $(basename "$DIR") 셋업 중 ..."
     bash "$DIR/LabSetUp.bash" || { echo "셋업 중 오류가 났습니다 - 위 출력을 확인하세요."; exit 1; }
     echo; echo "==> 문제"; show_q "랩 $NN" "$DIR/Question.bash"
