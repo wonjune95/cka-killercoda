@@ -19,6 +19,8 @@ node(){ cat <<EOF
 set -e; export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 if command -v kubeadm >/dev/null; then kubeadm reset -f --cri-socket $SOCK >/dev/null 2>&1 || true; fi
 systemctl disable --now cri-docker.service cri-docker.socket >/dev/null 2>&1 || true
+apt-get purge -y -qq docker.io cri-dockerd >/dev/null 2>&1 || true      # cri-dockerd 랩(18, 26)이 설치한 것
+rm -rf /root/cri-dockerd* /usr/local/bin/cri-dockerd /etc/systemd/system/cri-docker.service /etc/systemd/system/cri-docker.socket
 rm -rf /etc/cni/net.d /var/lib/cni /var/lib/calico /root/.kube /root/.cka-lab /var/lib/etcd-restore /etc/default/kubelet
 rm -f /etc/apt/sources.list.d/kubernetes-cka-lab.list /etc/apt/sources.list.d/kubernetes-mock3-prev.list /etc/sysctl.d/99-kubernetes-cri.conf /etc/sysctl.d/kube.conf
 ip link delete vxlan.calico 2>/dev/null || true
