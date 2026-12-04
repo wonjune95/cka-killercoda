@@ -1277,7 +1277,7 @@ kubectl get pods | grep node-debugger
 2. sysctl로 커널 네트워크 파라미터를 설정하세요 (/etc/sysctl.d/에 영구 설정)
    net.bridge.bridge-nf-call-iptables = 1, net.ipv4.ip_forward = 1, net.ipv6.conf.all.forwarding = 1
 3. Docker를 설치하세요 (CRI-dockerd에 필요한 의존성) - 이미 설치돼 있으면 건너뛰세요
-4. GitHub 릴리스에서 CRI-dockerd 바이너리(v0.3.20 .tgz)를 내려받아 /usr/local/bin에 설치하세요
+4. GitHub 릴리스에서 CRI-dockerd 바이너리(v0.4.11 .tgz)를 내려받아 /usr/local/bin에 설치하세요
 5. cri-docker.service와 cri-docker.socket의 systemd 유닛 파일을 만드세요
 6. cri-docker 서비스를 활성화하고 시작하세요
 7. CRI-dockerd 소켓이 /run/cri-dockerd.sock에서 대기 중인지 확인하세요
@@ -1306,7 +1306,7 @@ sysctl --system
 command -v docker || { apt-get update && apt-get install -y docker.io; }
 systemctl enable --now docker
 
-VER=0.3.20
+VER=0.4.11
 wget -q https://github.com/Mirantis/cri-dockerd/releases/download/v${VER}/cri-dockerd-${VER}.amd64.tgz
 tar xzf cri-dockerd-${VER}.amd64.tgz
 install -m 0755 cri-dockerd/cri-dockerd /usr/local/bin/cri-dockerd

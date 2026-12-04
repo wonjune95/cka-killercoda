@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ -f "$ROOT/.vm.env" ] || { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; echo; echo ".vm.env 가 없습니다."; exit 1; }
 . "$ROOT/.vm.env"; PORT=${PORT:-22}; SSHUSER=${SSHUSER:-ubuntu}
 V=1.37.0                 # 설치할 Kubernetes 버전 (CKA 시험 버전). 9번 랩은 여기서 같은 마이너의 최신 패치로 올린다
-CALICO=v3.31.2; PODCIDR=192.168.0.0/16; REPO=/root/cka-killercoda
+CALICO=v3.31.2; LPP=v0.0.32; PODCIDR=192.168.0.0/16; REPO=/root/cka-killercoda
 SOCK=unix:///run/containerd/containerd.sock
 S="ssh -i $KEY -p $PORT -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new"
 on(){ local h=$1; shift; $S "$SSHUSER@$h" "sudo bash -c $(printf '%q' "$*")"; }   # on <ip> "<root로 실행할 명령>"
@@ -18,10 +18,12 @@ on(){ local h=$1; shift; $S "$SSHUSER@$h" "sudo bash -c $(printf '%q' "$*")"; } 
 node(){ cat <<EOF
 set -e; export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 if command -v kubeadm >/dev/null; then kubeadm reset -f --cri-socket $SOCK >/dev/null 2>&1 || true; fi
-systemctl disable --now cri-docker.service cri-docker.socket >/dev/null 2>&1 || true
-apt-get purge -y -qq docker.io cri-dockerd >/dev/null 2>&1 || true      # cri-dockerd 랩(18, 26)이 설치한 것
-rm -rf /root/cri-dockerd* /usr/local/bin/cri-dockerd /etc/systemd/system/cri-docker.service /etc/systemd/system/cri-docker.socket
-rm -rf /etc/cni/net.d /var/lib/cni /var/lib/calico /root/.kube /root/.cka-lab /var/lib/etcd-restore /etc/default/kubelet
+# cri-dockerd 랩(18, 26)이 설치한 docker/cri-dockerd 제거. 소켓 파일과 failed 유닛이 남으면 다음 docker 설치가 실패한다
+for u in docker.socket cri-docker.socket docker.service cri-docker.service; do systemctl disable --now \$u >/dev/null 2>&1 || true; systemctl stop \$u >/dev/null 2>&1 || true; done
+for p in docker.io cri-dockerd; do dpkg -s \$p >/dev/null 2>&1 && apt-get purge -y -qq \$p >/dev/null 2>&1; done   # 한 번에 주면 없는 패키지 하나 때문에 전부 실패한다
+rm -rf /run/docker.sock /run/cri-dockerd.sock /root/cri-dockerd* /usr/local/bin/cri-dockerd /etc/systemd/system/cri-docker.service /etc/systemd/system/cri-docker.socket
+systemctl daemon-reload; systemctl reset-failed
+rm -rf /etc/cni/net.d /var/lib/cni /var/lib/calico /root/.kube /root/.cka-lab /var/lib/etcd-restore /etc/default/kubelet /opt/local-path-provisioner
 rm -f /etc/apt/sources.list.d/kubernetes-cka-lab.list /etc/apt/sources.list.d/kubernetes-mock3-prev.list /etc/sysctl.d/99-kubernetes-cri.conf /etc/sysctl.d/kube.conf
 ip link delete vxlan.calico 2>/dev/null || true
 iptables -F; iptables -t nat -F; iptables -t mangle -F; iptables -X 2>/dev/null || true
@@ -56,6 +58,9 @@ case "${1:-}" in
       mkdir -p /root/.kube /root/.ssh; cp /etc/kubernetes/admin.conf /root/.kube/config
       kubectl taint nodes --all node-role.kubernetes.io/control-plane- >/dev/null
       curl -fsSL https://raw.githubusercontent.com/projectcalico/calico/$CALICO/manifests/calico-vxlan.yaml | sed '/CALICO_IPV4POOL_VXLAN/{n;s/CrossSubnet/Always/}' | kubectl apply -f - >/dev/null
+      # Killercoda·kind처럼 기본 StorageClass를 둔다 (없으면 storageClassName 없는 PVC가 Pending)
+      kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/$LPP/deploy/local-path-storage.yaml >/dev/null
+      kubectl annotate sc local-path storageclass.kubernetes.io/is-default-class=true >/dev/null
       [ -f /root/.ssh/id_ed25519 ] || ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519
       printf 'Host node01 $WN $W\n  HostName $W\n  Port $PORT\n  User $SSHUSER\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n  LogLevel ERROR\n' > /root/.ssh/config
       grep -q __start_kubectl /root/.bashrc || printf 'source /usr/share/bash-completion/bash_completion\nsource <(kubectl completion bash)\nalias k=kubectl\ncomplete -o default -F __start_kubectl k\n' >> /root/.bashrc" || exit 1
@@ -68,7 +73,7 @@ case "${1:-}" in
       $JOIN --cri-socket $SOCK >/root/kubeadm-join.log 2>&1 || { tail -20 /root/kubeadm-join.log; exit 1; }" || exit 1
     [ "$(on "$CP" "ssh node01 id -u")" = 0 ] || { echo "$CPN 에서 $WN 으로 ssh(root)가 안 됩니다"; exit 1; }
     echo "==> 노드와 Pod 네트워크가 준비될 때까지 대기"
-    on "$CP" "kubectl wait --for=condition=Ready node --all --timeout=300s >/dev/null; kubectl -n kube-system rollout status ds/calico-node --timeout=300s >/dev/null; kubectl get nodes -o wide"
+    on "$CP" "kubectl wait --for=condition=Ready node --all --timeout=300s >/dev/null; kubectl -n kube-system rollout status ds/calico-node --timeout=300s >/dev/null; kubectl -n local-path-storage rollout status deploy/local-path-provisioner --timeout=300s >/dev/null; kubectl get nodes -o wide"
     echo; echo "준비 끝. 접속: ./vm.sh sh" ;;
   sh)
     tar -C "$ROOT" --exclude=.kind --exclude=.vm.env -cf - . | $S "$SSHUSER@$CP" "sudo mkdir -p $REPO && sudo tar -C $REPO --no-same-owner -xf -" || exit 1   # 호스트에서 고친 내용을 매번 반영

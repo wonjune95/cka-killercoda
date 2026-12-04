@@ -13,7 +13,7 @@ sysctl --system
 command -v docker || { apt-get update && apt-get install -y docker.io; }
 systemctl enable --now docker
 
-VER=0.3.20
+VER=0.4.11
 wget -q https://github.com/Mirantis/cri-dockerd/releases/download/v${VER}/cri-dockerd-${VER}.amd64.tgz
 tar xzf cri-dockerd-${VER}.amd64.tgz
 install -m 0755 cri-dockerd/cri-dockerd /usr/local/bin/cri-dockerd
