@@ -10,7 +10,7 @@ if [ "$CKA_LAB_YES" != 1 ]; then read -r -p "Type yes to continue: " a; [ "$a" =
 for ds in $(kubectl get ds -n kube-system -o name | grep -E 'canal|flannel|calico|cilium|weave'); do kubectl delete -n kube-system "$ds" --wait=true; done
 kubectl delete deploy calico-kube-controllers -n kube-system --ignore-not-found
 kubectl delete ns kube-flannel --ignore-not-found
-for c in $(kubectl get crd -o name | grep 'projectcalico.org'); do kubectl delete "$c" --wait=false >/dev/null; done
+for c in $(kubectl get crd -o name | grep -E 'projectcalico.org|policy.networking.k8s.io'); do kubectl delete "$c" --wait=false >/dev/null; done
 for n in $(kubectl get nodes -o jsonpath='{.items[*].metadata.name}'); do
   on_node "$n" "rm -f /etc/cni/net.d/*canal* /etc/cni/net.d/*flannel* /etc/cni/net.d/*calico* /etc/cni/net.d/*cilium* /etc/cni/net.d/*weave*; ip link delete flannel.1 2>/dev/null; ip link delete cni0 2>/dev/null; ip link delete vxlan.calico 2>/dev/null; true"
 done

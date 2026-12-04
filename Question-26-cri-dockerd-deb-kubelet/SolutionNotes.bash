@@ -14,12 +14,14 @@ systemctl enable --now cri-docker.socket cri-docker.service
 systemctl status cri-docker --no-pager
 ls -la /run/cri-dockerd.sock
 
-# switch the kubelet (kubeadm stores the runtime flag here):
-cat /var/lib/kubelet/kubeadm-flags.env
+# switch the kubelet. Find where the runtime endpoint is set: kubeadm v1.37 keeps it in the kubelet config
+# (containerRuntimeEndpoint), older kubeadm as a flag in kubeadm-flags.env
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl stop kubelet
 crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmp -fa   # stop old containerd pods (avoid port clashes)
-sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env
-cat /var/lib/kubelet/kubeadm-flags.env
+sed -i 's#^containerRuntimeEndpoint:.*#containerRuntimeEndpoint: unix:///run/cri-dockerd.sock#' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml   # kubeadm v1.37
+sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env   # older kubeadm
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl daemon-reload && systemctl restart kubelet
 exit
 kubectl get nodes -o wide                  # node01 Ready, CONTAINER-RUNTIME docker://...

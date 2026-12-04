@@ -3,7 +3,8 @@
 # The lab setup removed the cluster's CNI. As in the real exam task, install and configure a Container
 # Network Interface (CNI) of your choice that meets the requirements. Choose ONE of:
 #   Flannel v0.26.1  https://github.com/flannel-io/flannel/releases/download/v0.26.1/kube-flannel.yml
-#   Calico v3.30.3   https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
+#   Calico v3.30.3   https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/operator-crds.yaml
+#                    https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
 #                    https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/custom-resources.yaml
 # The CNI you choose must:
 #   - let Pods communicate with each other

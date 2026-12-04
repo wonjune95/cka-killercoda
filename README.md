@@ -206,7 +206,7 @@ Question-NN-주제/
 
 ## 기존 랩과 모의고사 수정 사항
 
-- Q26 / 모의 1 Q07: 셋업이 `kubeadm-flags.env`, `config.yaml`, `/etc/default/kubelet`를 모두 백업하고, cleanup이 답에서 바꾼
+- Q26 / 모의 1 Q07: 셋업이 `kubeadm-flags.env`, `config.yaml`, `instance-config.yaml`, `/etc/default/kubelet`를 모두 백업하고, cleanup이 답에서 바꾼
   파일을 복원합니다 (전에는 `config.yaml`로 답하면 node01이 NotReady로 남았음). 백업은 실행마다 새로 받습니다. Q26 채점도 `config.yaml`을 읽습니다.
 - Q09: 같은 주소의 apt 저장소가 이미 있으면 추가하지 않습니다 (다른 키로 중복 등록되면 두 노드의 apt가 망가졌음). cleanup이 추가한 저장소를 지웁니다.
 - Q29: 셋업은 정상인 매니페스트만 백업하고, cleanup은 etcd 주소 말고 달라진 게 없을 때만 복원합니다.
@@ -230,7 +230,7 @@ Question-NN-주제/
 - Q11, Q23, Q29, Q30: 문제가 말하는 고장·시작 상태를 셋업이 만듭니다.
 - Q20: audit 네임스페이스는 audit + warn만 씁니다. 원래는 `enforce=restricted`도 있어서, 문제에서 성공해야 한다는 privileged Pod가 거부됐습니다.
 - Q24: busybox Deployment가 `sleep 3600`을 실행합니다. 그냥 busybox는 바로 종료돼 crash-loop에 빠집니다.
-- Q26: systemd 유닛 이름은 `cri-dockerd`가 아니라 `cri-docker.service` / `cri-docker.socket`이고, kubelet 전환은 `/var/lib/kubelet/kubeadm-flags.env`에서 합니다.
+- Q26: systemd 유닛 이름은 `cri-dockerd`가 아니라 `cri-docker.service` / `cri-docker.socket`이고, kubelet 전환은 kubeadm v1.37에서는 `/var/lib/kubelet/config.yaml`·`instance-config.yaml`의 `containerRuntimeEndpoint`, 예전 kubeadm에서는 `/var/lib/kubelet/kubeadm-flags.env`에서 합니다.
 - Q27: Installation 리소스를 고쳤습니다. 원래는 엉뚱한 `pointerSize: Felix` 줄이 있었습니다.
 - Q28: 풀이는 default-deny + 명시적 egress를 씁니다. 원래의 DNS만 허용하는 egress 정책은 frontend → backend를 막았습니다.
 - 이미지와 버전은 지금 존재하는 것으로 고정했습니다 (Calico v3.30.3, Argo CD v3.1.9, Envoy Gateway v1.5.4).
@@ -310,7 +310,7 @@ Q20에는 Kubernetes 1.33 이상이 필요합니다 (ServiceCIDR API).
 - 1회 Q03: 원래는 database Pod를 축출하지 말고 노드를 drain하라면서 풀이는 `--force`(그 Pod를 지움)를 썼습니다. 랩에는 emptyDir 데이터를 쓰는 단독 `database` Pod가 있고, 답은 cordon 후 web Pod만 옮기는 것입니다.
 - 1회 Q04: 풀이가 GKE 프로비저너, 없는 명령 `kubectl create pvc`, OpenShift `oc` 명령인 `kubectl set volume`을 썼습니다. 랩은 StorageClass `fast-ssd`(`kubernetes.io/no-provisioner`)와 정적 hostPath PV를 씁니다.
 - 1회 Q05: 풀이의 NetworkPolicy가 ingress 규칙 바로 아래에 `protocol`을 두었고(잘못된 형식), frontend 정책에 `ports`가 없었습니다. 고쳤습니다.
-- 1회 Q07: 풀이가 kubelet의 kubeconfig인 `/etc/kubernetes/kubelet.conf`를 고쳤습니다. 런타임 플래그는 `/var/lib/kubelet/kubeadm-flags.env`(또는 `/var/lib/kubelet/config.yaml`의 `containerRuntimeEndpoint`)에 있습니다.
+- 1회 Q07: 풀이가 kubelet의 kubeconfig인 `/etc/kubernetes/kubelet.conf`를 고쳤습니다. 런타임 엔드포인트는 kubeadm v1.37에서는 `/var/lib/kubelet/config.yaml`의 `containerRuntimeEndpoint`, 예전 kubeadm에서는 `/var/lib/kubelet/kubeadm-flags.env`에 있습니다.
 - 1회 Q08: 풀이가 audit 로그를 JSON 배열(`jq '.[]'`)로 읽었습니다. 실제로는 JSON lines입니다. 찾을 대상이 있도록 ConfigMap을 읽는 클라이언트를 추가했습니다.
 - 1회 Q10: "health 엔드포인트는 TLS가 필요 없어야 한다"가 풀이와 맞지 않았습니다. HTTP `/health`는 리다이렉트되지 않아야 한다는 구체적인 요구로 바꾸고, `ssl-redirect: "false"`인 두 번째 Ingress로 풉니다.
 - 1회 Q11: 고칠 대상이 있도록 랩이 scheduler를 고장 냅니다 (kubeconfig 경로 오류).
@@ -340,20 +340,37 @@ Killercoda처럼 꾸민 2노드 kind 클러스터(컨트롤 플레인 taint 없�
 | 대상 | 풀기 전 | 풀이 후 |
 |---|---|---|
 | 연습 01~08, 10~17, 19~25, 28~59 (55개) | 전부 FAIL (2단계로 채점하는 10번만 예외) | 전부 PASS |
-| 모의 1회 | 0/15 | 14/15 (Q07은 kind에서 실행 불가) |
+| 모의 1회 | 0/15 | 14/15 (Q07은 kind에서 실행 불가, 아래 VM 테스트에서 통과) |
 | 모의 2회 | 0/15 | 15/15 |
-| 모의 3회 | 0/20 | 19/20 (Q08은 kind에서 실행 불가) |
+| 모의 3회 | 0/20 | 19/20 (Q08은 kind에서 실행 불가, 아래 VM 테스트에서 통과) |
 
 `./mock.sh N cleanup` 뒤 클러스터가 원래대로 돌아오는 것도 확인했습니다 (노드 Ready, kube-apiserver 매니페스트·Service CIDR·taint 복원).
-
-kind에서 통째로 돌릴 수 없어 Killercoda에서 확인이 필요한 것: 연습 09(kubeadm 업그레이드), 18·26과 모의 1회 Q07(cri-dockerd),
-27(CNI 교체), 모의 3회 Q08(노드 재조인). 이 가운데 09번의 apt 저장소 로직과 cri-dockerd 백업·복원 로직은 따로 떼어 검증했고,
-이 랩들이 내려받는 파일(cri-dockerd deb·tgz, Calico·Flannel 매니페스트, pkgs.k8s.io 저장소)은 모두 응답합니다.
 
 이 테스트에서 찾아 고친 것은 위 [기존 랩과 모의고사 수정 사항](#기존-랩과-모의고사-수정-사항)에 있습니다. 그 밖에:
 
 - 31번 뒤에 33번을 하면 `helm install`이 실패하던 문제: 31번 cleanup이 Argo CD의 ClusterRole·ClusterRoleBinding을 남겼습니다. 두 랩의 cleanup이 지웁니다.
 - HPA 풀이의 `kubectl autoscale --cpu-percent=70`을 kubectl 1.37 형식인 `--cpu=70%`로 바꿨습니다 (예전 플래그는 deprecated 경고가 나옵니다).
+
+kind에서 통째로 돌릴 수 없는 것(연습 09, 18, 26, 27과 모의 1회 Q07, 3회 Q08)은 아래 kubeadm VM 테스트로 확인했습니다.
+
+### kubeadm VM 테스트 (2026-12-04, Ubuntu 24.04 VM 2대, `./vm.sh up`으로 만든 v1.37.0 클러스터)
+
+kind에서 못 돌린 여섯 문제를 같은 방식(셋업 → 채점 → 공개된 풀이 그대로 실행 → 채점 → cleanup)으로 돌렸습니다.
+
+| 대상 | 풀기 전 (통과/실패) | 풀이 후 |
+|---|---|---|
+| 연습 09 (kubeadm 업그레이드 v1.37.0 → v1.37.3) | 4/6 | 10/0 |
+| 연습 18 (cri-dockerd 바이너리 설치) | 5/9 | 14/0 |
+| 연습 26 (cri-dockerd deb + kubelet 전환) | 10/7 | 17/0 |
+| 연습 27 (CNI 제거 후 Calico 설치) | 1/8 | 9/0 |
+| 모의 1회 Q07 (kubelet을 cri-dockerd로 전환) | 2/2 | 4/0 |
+| 모의 3회 Q08 (워커 업그레이드 후 재조인) | 0/4 | 4/0 |
+
+연습 01과 55도 VM에서 통과했습니다. 나머지 문제는 VM에서 따로 돌리지 않았습니다 (같은 버전의 kind에서 통과). 이 테스트에서 찾아 고친 것:
+
+- 26번 / 1회 Q07: kubeadm v1.37은 런타임 엔드포인트를 `kubeadm-flags.env`가 아니라 `/var/lib/kubelet/config.yaml`·`instance-config.yaml`의 `containerRuntimeEndpoint`에 둡니다. 예전 풀이의 `sed`는 아무것도 바꾸지 못했습니다. 풀이가 두 경우를 모두 다루고, 백업·복원 대상에 `instance-config.yaml`을 더했습니다.
+- 27번: Calico v3.30부터 CRD가 `operator-crds.yaml`로 분리되어, `tigera-operator.yaml`만 적용하면 `Installation`을 만들 수 없었습니다. 문제와 풀이에 이 파일을 더했습니다. 풀이의 캡슐화도 `VXLANCrossSubnet`에서 `VXLAN`으로 바꿨습니다 (같은 서브넷 노드끼리 캡슐화 없이 보내는 패킷을 버리는 클라우드에서는 노드 간 Pod 통신이 안 됨).
+- 55번: etcd 데이터를 바꾼 뒤에는 워커의 kubelet, kube-proxy, CNI, CoreDNS가 예전 리비전을 기억해 몇 분 동안 새 Pod를 놓쳤습니다. cleanup이 이들을 재시작하고, 풀이에 워커 kubelet 재시작을 더했습니다.
 
 ### 원본 저장소의 테스트 (Kubernetes v1.35.1)
 

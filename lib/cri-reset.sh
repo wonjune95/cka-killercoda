@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs ON the worker node. Puts kubelet back on containerd and removes cri-dockerd.
 # Restores every kubelet file saved by lib/cri-backup.sh that the answer changed.
-FILES="/var/lib/kubelet/kubeadm-flags.env /var/lib/kubelet/config.yaml /etc/default/kubelet"
+FILES="/var/lib/kubelet/kubeadm-flags.env /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /etc/default/kubelet"
 changed=0
 for f in $FILES; do
   b=/root/.cka-lab/$(basename "$f").bak

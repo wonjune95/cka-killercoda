@@ -2,6 +2,7 @@
 kubectl -n kube-system get pod -l component=kube-controller-manager -o yaml | grep cluster-cidr
 # or: kubectl get cm kubeadm-config -n kube-system -o yaml | grep -i podSubnet
 CIDR=<the value above, e.g. 192.168.0.0/16>
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/operator-crds.yaml     # since v3.30 the CRDs are a separate file - apply it first
 kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
 kubectl wait --for=condition=Available deploy/tigera-operator -n tigera-operator --timeout=300s
 cat <<EOF | kubectl create -f -
@@ -15,7 +16,7 @@ spec:
     - name: default-ipv4-ippool
       blockSize: 26
       cidr: $CIDR
-      encapsulation: VXLANCrossSubnet
+      encapsulation: VXLAN      # VXLANCrossSubnet sends unencapsulated packets between nodes of one subnet - many clouds drop those
       natOutgoing: Enabled
       nodeSelector: all()
 ---

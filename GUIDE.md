@@ -1878,12 +1878,14 @@ systemctl enable --now cri-docker.socket cri-docker.service
 systemctl status cri-docker --no-pager
 ls -la /run/cri-dockerd.sock
 
-# kubelet 전환 (kubeadm은 런타임 플래그를 여기에 저장한다):
-cat /var/lib/kubelet/kubeadm-flags.env
+# kubelet 전환. 런타임 엔드포인트가 어디에 있는지 먼저 찾는다: kubeadm v1.37은 kubelet 설정 파일(containerRuntimeEndpoint),
+# 예전 kubeadm은 kubeadm-flags.env의 플래그
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl stop kubelet
 crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmp -fa   # 기존 containerd Pod 중지 (포트 충돌 방지)
-sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env
-cat /var/lib/kubelet/kubeadm-flags.env
+sed -i 's#^containerRuntimeEndpoint:.*#containerRuntimeEndpoint: unix:///run/cri-dockerd.sock#' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml   # kubeadm v1.37
+sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env   # 예전 kubeadm
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl daemon-reload && systemctl restart kubelet
 exit
 kubectl get nodes -o wide                  # node01 Ready, CONTAINER-RUNTIME docker://...
@@ -1903,7 +1905,8 @@ kubectl get nodes -o wide                  # node01 Ready, CONTAINER-RUNTIME doc
 랩 셋업에서 클러스터의 CNI를 제거했습니다. 실제 시험 문제처럼, 요구 사항을 충족하는 CNI(Container Network Interface)를
 직접 골라 설치하고 구성하세요. 다음 중 하나를 고르세요.
   Flannel v0.26.1  https://github.com/flannel-io/flannel/releases/download/v0.26.1/kube-flannel.yml
-  Calico v3.30.3   https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
+  Calico v3.30.3   https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/operator-crds.yaml
+                   https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
                    https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/custom-resources.yaml
 선택한 CNI는 다음을 만족해야 합니다.
   - Pod 간 통신이 가능할 것
@@ -1935,6 +1938,7 @@ kubectl get nodes -o wide                  # node01 Ready, CONTAINER-RUNTIME doc
 kubectl -n kube-system get pod -l component=kube-controller-manager -o yaml | grep cluster-cidr
 # 또는: kubectl get cm kubeadm-config -n kube-system -o yaml | grep -i podSubnet
 CIDR=<the value above, e.g. 192.168.0.0/16>
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/operator-crds.yaml     # v3.30부터 CRD가 별도 파일이다 - 먼저 적용
 kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml
 kubectl wait --for=condition=Available deploy/tigera-operator -n tigera-operator --timeout=300s
 cat <<EOF | kubectl create -f -
@@ -1948,7 +1952,7 @@ spec:
     - name: default-ipv4-ippool
       blockSize: 26
       cidr: $CIDR
-      encapsulation: VXLANCrossSubnet
+      encapsulation: VXLAN      # VXLANCrossSubnet은 같은 서브넷의 노드끼리는 캡슐화를 하지 않는데, 그런 패킷을 버리는 클라우드가 많다
       natOutgoing: Enabled
       nodeSelector: all()
 ---
@@ -3984,20 +3988,20 @@ Docker와 cri-dockerd는 node01에 이미 설치되어 실행 중입니다
 ssh node01
 systemctl status cri-docker.socket cri-docker.service --no-pager
 ls -la /run/cri-dockerd.sock
-# kubeadm은 런타임 플래그를 /var/lib/kubelet/kubeadm-flags.env에 둔다
+# kubeadm v1.37은 런타임 엔드포인트를 kubelet 설정 파일(containerRuntimeEndpoint)에, 예전 kubeadm은 kubeadm-flags.env의 플래그로 둔다
 # (/etc/kubernetes/kubelet.conf는 kubelet의 kubeconfig일 뿐 - 여기서 바꿀 곳이 아님)
-cat /var/lib/kubelet/kubeadm-flags.env
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl stop kubelet
 crictl --runtime-endpoint unix:///run/containerd/containerd.sock rmp -fa   # 기존 containerd Pod 정리
-sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env
-cat /var/lib/kubelet/kubeadm-flags.env
+sed -i 's#^containerRuntimeEndpoint:.*#containerRuntimeEndpoint: unix:///run/cri-dockerd.sock#' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml   # kubeadm v1.37
+sed -i 's#--container-runtime-endpoint=[^ "]*#--container-runtime-endpoint=unix:///run/cri-dockerd.sock#' /var/lib/kubelet/kubeadm-flags.env   # 예전 kubeadm
+grep -s -i 'runtime-\?endpoint' /var/lib/kubelet/config.yaml /var/lib/kubelet/instance-config.yaml /var/lib/kubelet/kubeadm-flags.env
 systemctl daemon-reload && systemctl restart kubelet
 exit
 kubectl get nodes -o wide                 # node01 Ready, CONTAINER-RUNTIME docker://...
 kubectl run rt-test --image=busybox:1.37 --overrides='{"spec":{"nodeName":"node01"}}' -- sleep 300
 kubectl get pod rt-test -o wide           # Running
 kubectl delete pod rt-test --force
-# kubeadm-flags.env에 엔드포인트가 없으면 /var/lib/kubelet/config.yaml의 containerRuntimeEndpoint를 설정한다.
 ```
 
 </details>
