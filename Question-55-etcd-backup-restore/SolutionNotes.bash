@@ -19,6 +19,7 @@ until crictl ps --name etcd --state running -q | grep -q .; do sleep 3; done    
 crictl rm -f $(crictl ps -q --name 'kube-(apiserver|controller-manager|scheduler)')
 systemctl restart kubelet
 until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 3; done
+ssh node01 systemctl restart kubelet                       # the worker's kubelet remembers the old revisions too
 
 # 4. Verify
 kubectl get nodes

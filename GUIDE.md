@@ -3437,6 +3437,7 @@ until crictl ps --name etcd --state running -q | grep -q .; do sleep 3; done    
 crictl rm -f $(crictl ps -q --name 'kube-(apiserver|controller-manager|scheduler)')
 systemctl restart kubelet
 until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 3; done
+ssh node01 systemctl restart kubelet                       # 워커의 kubelet도 예전 리비전을 기억하고 있으므로 재시작
 
 # 4. 확인
 kubectl get nodes

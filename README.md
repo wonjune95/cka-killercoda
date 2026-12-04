@@ -41,6 +41,28 @@ docker와 [kind](https://kind.sigs.k8s.io/)가 있는 리눅스 서버라면 Kil
 - kind에서 못 하는 문제는 셋업이 건너뜁니다: 연습 09, 18, 26, 27과 모의 1회 Q07, 3회 Q08. kind 노드는 호스트 커널을 같이 쓰고(`modprobe`·`sysctl` 금지)
   패키지로 설치한 kubeadm이 없기 때문입니다. 모의고사 점수는 이 문제를 빼고 계산합니다. 이 문제들은 Killercoda에서 하세요.
 
+## Killercoda 없이 내 VM 두 대에서 하기 (kubeadm)
+
+Ubuntu 22.04/24.04 VM 두 대(각 2 vCPU, 4GB 이상)가 있으면 kubeadm 클러스터를 직접 만들어 109문제를 전부 풀 수 있습니다.
+kind에서 못 하는 문제(kubeadm 업그레이드, cri-dockerd, CNI 교체, 노드 재조인)도 됩니다.
+
+```bash
+# .vm.env (git에 올라가지 않음)
+CP=<컨트롤 플레인 IP>
+W=<워커 IP>
+PORT=22
+KEY=~/.ssh/id_ed25519
+SSHUSER=ubuntu
+
+./vm.sh up      # containerd + kubeadm v1.37.0 + Calico(VXLAN) 설치, 약 2분. 다시 실행하면 지우고 새로 만듦 (= 새 세션)
+./vm.sh sh      # 컨트롤 플레인에 root로 접속. 여기서 ./lab.sh, ./mock.sh 실행
+```
+
+- `SSHUSER`는 비밀번호 없이 `sudo`가 되어야 합니다. 워커의 root 로그인을 열 필요는 없습니다. 컨트롤 플레인의 `ssh node01`은 `SSHUSER`로 들어가 `sudo`로 root가 됩니다.
+- 두 VM 사이에 TCP와 **UDP**가 모두 열려 있어야 합니다 (Pod 네트워크가 VXLAN, UDP 4789). 보안 그룹에서 UDP가 막혀 있으면 노드는 Ready여도 노드 사이 Pod 통신과 DNS가 안 됩니다.
+- 노드 이름은 VM의 호스트 이름 그대로입니다. 문제의 `node01`은 워커이고 `ssh node01`이 됩니다.
+- 되돌릴 수 없는 랩(09, 18, 26, 27, 55 등)을 한 뒤에는 `./vm.sh up`을 다시 실행해 새 클러스터로 시작하세요.
+
 ## 사용법
 
 ```bash

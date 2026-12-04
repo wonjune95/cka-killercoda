@@ -239,8 +239,14 @@ restart_control_plane(){
   ids=$(crictl ps -q --name 'kube-(apiserver|controller-manager|scheduler)' 2>/dev/null)
   [ -n "$ids" ] && crictl rm -f $ids >/dev/null 2>&1
   systemctl restart kubelet >/dev/null 2>&1
-  for i in $(seq 1 80); do kubectl get --raw=/readyz >/dev/null 2>&1 && return 0; sleep 3; done
-  return 1
+  for i in $(seq 1 80); do kubectl get --raw=/readyz >/dev/null 2>&1 && break; sleep 3; done
+  # everything else that watches the API server remembers the old revisions too and can miss new pods for
+  # minutes: the worker's kubelet, kube-proxy, the CNI, CoreDNS. Restart them.
+  # ponytail: kube-system only - controllers in other namespaces catch up on their own or need a fresh session
+  on_node "$(worker_node)" "systemctl restart kubelet" >/dev/null 2>&1
+  kubectl -n kube-system rollout restart ds,deploy >/dev/null 2>&1
+  for i in $(kubectl -n kube-system get ds,deploy -o name 2>/dev/null); do kubectl -n kube-system rollout status "$i" --timeout=180s >/dev/null 2>&1; done
+  kubectl get --raw=/readyz >/dev/null 2>&1
 }
 
 # extra_manifests -> WARN if /etc/kubernetes/manifests holds anything but the four control plane files
